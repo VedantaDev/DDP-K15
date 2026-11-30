@@ -1,0 +1,75 @@
+{% extends "hub/base.html" %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-primary">{{ resource.course_name }} • Semester {{ resource.semester }}</span>
+                    <a href="{{ resource.file.url }}" download class="btn btn-outline-primary btn-sm">Download PDF</a>
+                </div>
+                <h3 class="fw-bold">{{ resource.title }}</h3>
+                <p class="text-muted small">Diunggah oleh {{ resource.uploader.username }} • {{ resource.get_doc_type_display }} ({{ resource.curriculum_year }})</p>
+                
+                {% if resource.is_scanned_pdf %}
+                    <div class="alert alert-warning small py-2">
+                        PDF ini terdeteksi sebagai hasil scan gambar sehingga pencarian teks isi dokumen mungkin terbatas.
+                    </div>
+                {% endif %}
+
+                <p>{{ resource.description }}</p>
+                {% if resource.tags %}
+                    <p class="small text-primary mb-0"><strong>Tags:</strong> {{ resource.tags }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-2">
+                <iframe src="{{ resource.file.url }}" width="100%" height="580px" style="border: none;"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-3">
+            <div class="card-body text-center">
+                <h6 class="text-muted mb-1">Rating & Relevansi Silabus</h6>
+                <h2 class="fw-bold mb-0">{{ avg_rating }} / 5.0</h2>
+                <span class="badge bg-success mt-1">{{ relevance_pct }}% Masih Relevan ({{ total_reviews }} ulasan)</span>
+            </div>
+        </div>
+
+        {% if user.is_authenticated %}
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-2">Beri Ulasan & Cek Relevansi</h6>
+                    <form method="post">
+                        {% csrf_token %}
+                        {{ form.as_p }}
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Simpan Ulasan</button>
+                    </form>
+                </div>
+            </div>
+        {% endif %}
+
+        <h6 class="fw-bold mb-2">Ulasan Mahasiswa</h6>
+        {% for rev in reviews %}
+            <div class="card mb-2 shadow-sm">
+                <div class="card-body py-2 px-3">
+                    <div class="d-flex justify-content-between small fw-bold">
+                        <span>{{ rev.user.username }}</span>
+                        <span>⭐ {{ rev.rating }}/5</span>
+                    </div>
+                    <span class="badge {% if rev.is_still_relevant %}bg-success{% else %}bg-danger{% endif %} mb-1">
+                        {% if rev.is_still_relevant %}Relevan dengan silabus{% else %}Materi lama / kurang relevan{% endif %}
+                    </span>
+                    <p class="small mb-0">{{ rev.comment }}</p>
+                </div>
+            </div>
+        {% empty %}
+            <p class="text-muted small">Belum ada ulasan untuk materi ini.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

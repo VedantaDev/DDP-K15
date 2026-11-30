@@ -1,0 +1,84 @@
+{% extends "hub/base.html" %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3">Filter Materi</h6>
+                <form method="get">
+                    <input type="hidden" name="q" value="{{ query }}">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Program Studi</label>
+                        <select name="prodi" class="form-select form-select-sm">
+                            <option value="">Semua Prodi</option>
+                            {% for val, label in prodi_choices %}
+                                <option value="{{ val }}" {% if selected_prodi == val %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Semester</label>
+                        <input type="number" name="semester" min="1" max="8" value="{{ selected_semester }}" class="form-control form-control-sm" placeholder="1 - 8">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Jenis Dokumen</label>
+                        <select name="doc_type" class="form-select form-select-sm">
+                            <option value="">Semua Jenis</option>
+                            {% for val, label in doc_type_choices %}
+                                <option value="{{ val }}" {% if selected_doc_type == val %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Terapkan Filter</button>
+                    <a href="{% url 'index' %}" class="btn btn-link btn-sm w-100 mt-1 text-decoration-none">Reset</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-9">
+        <form method="get" class="input-group mb-4 shadow-sm">
+            <input type="text" name="q" value="{{ query }}" class="form-control form-control-lg" placeholder="Cari topik, mata kuliah, atau kata kunci di dalam isi PDF...">
+            <button class="btn btn-primary px-4" type="submit">Cari</button>
+        </form>
+
+        {% if resources %}
+            {% for res in resources %}
+                <div class="card mb-3 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <span class="badge bg-secondary">{{ res.get_prodi_display }}</span>
+                                <span class="badge bg-info text-dark">Semester {{ res.semester }}</span>
+                                <span class="badge bg-light text-dark border">{{ res.get_doc_type_display }}</span>
+                            </div>
+                            {% if query and res.relevance_score %}
+                                <span class="badge bg-success">Relevansi {{ res.relevance_score }}%</span>
+                            {% endif %}
+                        </div>
+                        <h5 class="card-title mt-2 mb-1">
+                            <a href="{% url 'resource_detail' res.pk %}" class="text-decoration-none">{{ res.title }}</a>
+                        </h5>
+                        <p class="text-muted small mb-2">{{ res.course_name }} ({{ res.curriculum_year }}) • Diunggah oleh {{ res.uploader.username }}</p>
+                        
+                        {% if res.snippet_info %}
+                            <div class="alert alert-light border py-2 px-3 small mb-2">
+                                <strong>Ditemukan di Halaman {{ res.snippet_info.page }}:</strong> "{{ res.snippet_info.snippet }}"
+                            </div>
+                        {% endif %}
+
+                        {% if res.tags %}
+                            <div class="small text-primary">Tags: {{ res.tags }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="text-center py-5 bg-white rounded shadow-sm">
+                <p class="text-muted mb-2">Belum ada materi yang sesuai dengan pencarianmu.</p>
+                <a href="{% url 'upload_resource' %}" class="btn btn-primary btn-sm">Jadilah yang pertama mengunggah!</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
