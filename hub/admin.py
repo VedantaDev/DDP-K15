@@ -1,3 +1,6 @@
 from django.contrib import admin
+from .models import User, Resource, Review
 
-# Register your models here.
+admin.site.register(User)
+admin.site.register(Resource)
+admin.site.register(Review)
