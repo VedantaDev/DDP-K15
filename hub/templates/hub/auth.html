@@ -1,43 +1,186 @@
 {% extends "hub/base.html" %}
+{% block title %}
+    {% if mode == "register" %}Daftar Akun Mahasiswa UI{% elif mode == "otp" %}Verifikasi Kode OTP{% else %}Login{% endif %} — AKH Fasilkom UI
+{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-5">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                {% if mode == "register" %}
-                    <h4 class="fw-bold mb-3">Daftar Akun Mahasiswa UI</h4>
-                    <form method="post">
-                        {% csrf_token %}
-                        {{ form.as_p }}
-                        <button type="submit" class="btn btn-primary w-100">Kirim Kode OTP</button>
-                    </form>
-                {% elif mode == "otp" %}
-                    <h4 class="fw-bold mb-2">Verifikasi Email UI</h4>
-                    <p class="text-muted small">Masukkan 6 digit kode OTP yang dikirim ke <strong>{{ pending_email }}</strong>.</p>
-                    <form method="post">
-                        {% csrf_token %}
-                        {{ form.as_p }}
-                        <button type="submit" class="btn btn-success w-100">Verifikasi Akun</button>
-                    </form>
-                    <div class="text-center mt-3">
-                        <a href="?resend=1" class="small text-decoration-none">Kirim ulang kode OTP</a>
-                    </div>
-                {% else %}
-                    <h4 class="fw-bold mb-3">Login AKH Fasilkom UI</h4>
-                    <form method="post">
-                        {% csrf_token %}
-                        <div class="mb-3">
-                            <label class="form-label">Username</label>
-                            <input type="text" name="username" class="form-control" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Password</label>
-                            <input type="password" name="password" class="form-control" required>
-                        </div>
-                        <button type="submit" class="btn btn-primary w-100">Masuk</button>
-                    </form>
-                {% endif %}
+<div class="py-6 sm:py-10 flex items-center justify-center">
+    <div class="w-full max-w-[420px] bg-surface border border-white/[0.1] rounded-xl shadow-2xl overflow-hidden">
+
+        <!-- Card Top Bar -->
+        <div class="px-6 py-3.5 border-b border-white/[0.08] flex items-center justify-between bg-obsidian/50">
+            <div class="flex items-center gap-2">
+                <span class="flex flex-col w-[2.5px] h-[14px] rounded-[1px] overflow-hidden">
+                    <span class="flex-1 bg-[#2563EB]"></span>
+                    <span class="flex-1 bg-[#DC2626]"></span>
+                </span>
+                <span class="text-[12.5px] font-semibold text-ink">AKH Fasilkom UI</span>
             </div>
+            <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-obsidian border border-white/[0.08] text-mutedink">
+                {% if mode == "register" %}@ui.ac.id{% elif mode == "otp" %}Email OTP{% else %}Auth{% endif %}
+            </span>
+        </div>
+
+        <div class="p-6 space-y-5">
+
+            {% if mode != "otp" %}
+                <!-- Segmented Auth Switcher -->
+                <div class="grid grid-cols-2 p-0.5 rounded-lg bg-obsidian border border-white/[0.08]">
+                    <a href="{% url 'login' %}"
+                        class="h-[30px] rounded-md text-[12px] flex items-center justify-center transition-colors {% if mode != 'register' %}bg-elevated text-ink font-medium border border-white/[0.1]{% else %}text-subink hover:text-ink border border-transparent{% endif %}">
+                        Login
+                    </a>
+                    <a href="{% url 'register' %}"
+                        class="h-[30px] rounded-md text-[12px] flex items-center justify-center transition-colors {% if mode == 'register' %}bg-elevated text-ink font-medium border border-white/[0.1]{% else %}text-subink hover:text-ink border border-transparent{% endif %}">
+                        Daftar @ui.ac.id
+                    </a>
+                </div>
+            {% endif %}
+
+            {% if mode == "register" %}
+                <!-- REGISTER MODE -->
+                <div class="space-y-1">
+                    <h1 class="text-[17px] font-semibold text-ink tracking-tight">Daftar Akun Mahasiswa UI</h1>
+                    <p class="text-[12.5px] text-subink leading-relaxed">
+                        Gunakan email resmi <span class="font-mono text-ink/90">@ui.ac.id</span> untuk menerima kode verifikasi OTP 6 digit.
+                    </p>
+                </div>
+
+                <form method="post" class="space-y-3.5">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="rounded-md p-3 bg-red-500/10 border border-red-500/30 text-[12px] text-red-300">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div>
+                        <label for="{{ form.username.id_for_label }}" class="block text-[11.5px] font-medium text-subink mb-1">
+                            Username
+                        </label>
+                        {{ form.username }}
+                        {{ form.username.errors }}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.email.id_for_label }}" class="block text-[11.5px] font-medium text-subink mb-1">
+                            Email Mahasiswa UI
+                        </label>
+                        <div class="font-mono">
+                            {{ form.email }}
+                        </div>
+                        {{ form.email.errors }}
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="{{ form.password.id_for_label }}" class="block text-[11.5px] font-medium text-subink mb-1">
+                                Password
+                            </label>
+                            {{ form.password }}
+                            {{ form.password.errors }}
+                        </div>
+                        <div>
+                            <label for="{{ form.confirm_password.id_for_label }}" class="block text-[11.5px] font-medium text-subink mb-1">
+                                Konfirmasi Password
+                            </label>
+                            {{ form.confirm_password }}
+                            {{ form.confirm_password.errors }}
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full h-[38px] mt-1 rounded-md bg-ink text-obsidian hover:bg-white text-[13px] font-semibold transition-colors">
+                        Kirim Kode OTP
+                    </button>
+                </form>
+
+                <div class="pt-3 border-t border-white/[0.08] flex items-center justify-between text-[11.5px] text-mutedink">
+                    <span>Sudah punya akun terverifikasi?</span>
+                    <a href="{% url 'login' %}" class="text-ink hover:underline font-medium">Masuk</a>
+                </div>
+
+            {% elif mode == "otp" %}
+                <!-- OTP VERIFICATION MODE -->
+                <div class="space-y-1.5">
+                    <h1 class="text-[17px] font-semibold text-ink tracking-tight">Verifikasi Email UI</h1>
+                    <p class="text-[12.5px] text-subink leading-relaxed">
+                        Masukkan 6 digit kode OTP yang dikirim ke
+                        <span class="font-mono text-ink px-1.5 py-0.5 rounded bg-obsidian border border-white/[0.08]">{{ pending_email }}</span>.
+                    </p>
+                </div>
+
+                <form method="post" class="space-y-4">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="rounded-md p-3 bg-red-500/10 border border-red-500/30 text-[12px] text-red-300">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="otp-field-wrap">
+                        <label for="{{ form.otp_code.id_for_label }}" class="block text-[11.5px] font-medium text-subink mb-1.5 text-center">
+                            Kode Verifikasi 6 Digit
+                        </label>
+                        {{ form.otp_code }}
+                        {{ form.otp_code.errors }}
+                    </div>
+
+                    <button type="submit"
+                        class="w-full h-[38px] rounded-md bg-ink text-obsidian hover:bg-white text-[13px] font-semibold transition-colors">
+                        Verifikasi Akun
+                    </button>
+                </form>
+
+                <div class="pt-3 border-t border-white/[0.08] flex items-center justify-between text-[12px]">
+                    <a href="{% url 'login' %}" class="text-mutedink hover:text-subink transition-colors">Kembali ke Login</a>
+                    <a href="?resend=1" class="font-mono text-[11.5px] text-blue-400 hover:text-blue-300 transition-colors">
+                        Kirim ulang kode OTP
+                    </a>
+                </div>
+
+            {% else %}
+                <!-- LOGIN MODE -->
+                <div class="space-y-1">
+                    <h1 class="text-[17px] font-semibold text-ink tracking-tight">Masuk ke AKH Fasilkom UI</h1>
+                    <p class="text-[12.5px] text-subink leading-relaxed">
+                        Masuk untuk mengunggah materi PDF, memberi rating, dan memvalidasi relevansi silabus.
+                    </p>
+                </div>
+
+                <form method="post" class="space-y-3.5">
+                    {% csrf_token %}
+
+                    <div>
+                        <label for="loginUsername" class="block text-[11.5px] font-medium text-subink mb-1">
+                            Username
+                        </label>
+                        <input id="loginUsername" type="text" name="username" class="form-control"
+                            placeholder="Masukkan username" autocomplete="username" required>
+                    </div>
+
+                    <div>
+                        <label for="loginPassword" class="block text-[11.5px] font-medium text-subink mb-1">
+                            Password
+                        </label>
+                        <input id="loginPassword" type="password" name="password" class="form-control"
+                            placeholder="Masukkan password" autocomplete="current-password" required>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full h-[38px] mt-1 rounded-md bg-ink text-obsidian hover:bg-white text-[13px] font-semibold transition-colors">
+                        Masuk
+                    </button>
+                </form>
+
+                <div class="pt-3 border-t border-white/[0.08] flex items-center justify-between text-[11.5px] text-mutedink">
+                    <span>Mahasiswa baru?</span>
+                    <a href="{% url 'register' %}" class="text-ink hover:underline font-medium">Daftar dengan @ui.ac.id</a>
+                </div>
+            {% endif %}
+
         </div>
     </div>
 </div>
