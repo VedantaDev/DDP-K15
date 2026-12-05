@@ -1,0 +1,26 @@
+{% extends "hub/base.html" %}
+{% load socialaccount %}
+{% block title %}Login Dibatalkan — AKH Fasilkom UI{% endblock %}
+
+{% block content %}
+<div class="py-10 sm:py-16 flex items-center justify-center">
+    <div class="w-full max-w-[400px] bg-surface border border-white/[0.12] rounded-xl shadow-2xl overflow-hidden p-6 space-y-4">
+        <div class="space-y-1.5">
+            <h1 class="text-[16px] font-semibold text-ink tracking-tight">Proses Masuk Dibatalkan</h1>
+            <p class="text-[12.5px] text-subink leading-relaxed">
+                Anda membatalkan proses autentikasi Google OAuth. Silakan coba kembali jika ingin masuk ke AKH Fasilkom UI.
+            </p>
+        </div>
+        <div class="flex flex-col gap-2">
+            <a href="{% provider_login_url 'google' %}"
+                class="w-full h-[38px] px-4 rounded-lg bg-ink text-obsidian hover:bg-white text-[12.5px] font-semibold flex items-center justify-center gap-2 transition-colors">
+                <span>Continue with Google</span>
+            </a>
+            <a href="{% url 'index' %}"
+                class="w-full h-[34px] px-4 rounded-lg border border-white/[0.1] hover:border-white/[0.2] text-[12px] text-subink hover:text-ink flex items-center justify-center transition-colors">
+                Kembali ke Arsip Materi
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
