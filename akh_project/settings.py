@@ -1,5 +1,6 @@
 """
 Django settings for akh_project project.
+Siap untuk pengembangan lokal (localhost/127.0.0.1) dan deployment PythonAnywhere.
 """
 
 import os
@@ -13,15 +14,46 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
 
-# Quick-start development settings - unsuitable for production
-SECRET_KEY = os.getenv(
-    "DJANGO_SECRET_KEY",
-    "django-insecure-+h%%-idkk_y!1s^^bc@2h9461_$)2smqu(9x9ek!vw#ffuu#-s",
+def _parse_csv_env(var_name: str, default: list[str]) -> list[str]:
+    raw = os.getenv(var_name, "").strip()
+    if not raw:
+        return default
+    return [item.strip() for item in raw.split(",") if item.strip()]
+
+
+def _normalize_origin(origin: str) -> str:
+    if "://" in origin:
+        return origin
+    if origin.startswith(("localhost", "127.0.0.1")):
+        return f"http://{origin}"
+    return f"https://{origin}"
+
+
+# Core Security & Environment Settings (.env dengan fallback aman untuk lokal)
+SECRET_KEY = (
+    os.getenv("SECRET_KEY", "").strip()
+    or os.getenv("DJANGO_SECRET_KEY", "").strip()
+    or "django-insecure-+h%%-idkk_y!1s^^bc@2h9461_$)2smqu(9x9ek!vw#ffuu#-s"
 )
 
-DEBUG = os.getenv("DJANGO_DEBUG", "True").lower() in ("1", "true", "yes")
+_raw_debug = os.getenv("DEBUG", os.getenv("DJANGO_DEBUG", "")).strip()
+DEBUG = _raw_debug.lower() in ("1", "true", "yes", "on") if _raw_debug else True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = _parse_csv_env("ALLOWED_HOSTS", ["localhost", "127.0.0.1"])
+
+CSRF_TRUSTED_ORIGINS = [
+    _normalize_origin(origin)
+    for origin in _parse_csv_env(
+        "CSRF_TRUSTED_ORIGINS",
+        ["http://localhost:8000", "http://127.0.0.1:8000"],
+    )
+]
+
+# Dukungan HTTPS reverse proxy di PythonAnywhere (penting agar callback Google OAuth memakai https://)
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 
 # Application definition
@@ -42,6 +74,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -110,9 +143,13 @@ USE_I18N = True
 USE_TZ = True
 
 
-# Static files (CSS, JavaScript, Images)
+# Static & Media Files (Siap untuk collectstatic & mapping tab Web PythonAnywhere)
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
 
 
 # Email
@@ -123,13 +160,14 @@ MAILERS = {
     }
 }
 
-# Custom User Model & Media Upload
+DEFAULT_FROM_EMAIL = "noreply@akh-fasilkom.ui.ac.id"
+
+
+# Custom User Model
 AUTH_USER_MODEL = "hub.User"
 
-MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "media"
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-DEFAULT_FROM_EMAIL = "noreply@akh-fasilkom.ui.ac.id"
 
 # Autentikasi Google OAuth 2.0 via django-allauth
 AUTHENTICATION_BACKENDS = [
