@@ -115,4 +115,17 @@ class Review(models.Model):
             models.UniqueConstraint(
                 fields=["resource", "user"], name="unique_user_review"
             )
-        ]
+        ]  
+
+class MaterialRequest(models.Model):
+    topic = models.CharField(max_length=150)
+    request_count = models.PositiveIntegerField(default=1)
+    is_fulfilled = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-request_count", "-updated_at"]
+
+    def __str__(self):
+        return f"{self.topic} ({self.request_count}x dicari)"

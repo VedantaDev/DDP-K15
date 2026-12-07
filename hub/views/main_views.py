@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.db.models import (
     Avg,
     Count,
@@ -15,7 +16,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-from ..models import Bookmark, Resource, Review, User
+from ..models import Bookmark, MaterialRequest, Resource, Review, User
 from ..services.nlp_engine import CUSTOM_STOPWORDS, find_page_snippet
 from ..translations import (
     SUPPORTED_LANGS,
@@ -200,6 +201,8 @@ def index_view(request):
     context = {
         "resources": results,
         "top_contributors": _get_top_contributors(),
+        "wishlist_requests":
+         MaterialRequest.objects.filter(is_fulfilled=False)[:6],
         "query": query,
         "selected_prodi": prodi,
         "selected_semester": semester,
@@ -208,3 +211,22 @@ def index_view(request):
         "doc_type_choices": doc_type_choices,
     }
     return render(request, "hub/index.html", context)
+
+def request_material_view(request):
+    """Menyimpan permintaan materi (wishlist) dari halaman pencarian yang kosong."""
+    if request.method == "POST":
+        topic = " ".join((request.POST.get("topic") or "").split())
+        if topic:
+            existing = MaterialRequest.objects.filter(
+                topic__iexact=topic, is_fulfilled=False
+            ).first()
+            if existing:
+                existing.request_count += 1
+                existing.save(update_fields=["request_count", "updated_at"])
+            else:
+                MaterialRequest.objects.create(topic=topic)
+            messages.success(
+                request,
+                f'Permintaan materi "{topic}" berhasil masuk ke Wishlist!',
+            )
+    return redirect("index")

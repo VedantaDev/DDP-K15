@@ -4,6 +4,7 @@ from .views import auth_views, main_views, profile_views, search_views, sso_view
 urlpatterns = [
     path("", main_views.index_view, name="index"),
     path("set-language/<str:lang>/", main_views.set_language_view, name="set_language"),
+    path("request-material/", main_views.request_material_view, name="request_material"),
     path("profile/", profile_views.profile_view, name="profile"),
     path("accounts/sso/login/", sso_views.sso_login_view, name="sso_login"),
     path("accounts/sso/callback/", sso_views.sso_callback_view, name="sso_callback"),

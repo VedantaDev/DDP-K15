@@ -413,6 +413,16 @@
         {{ t.empty_search_desc }}
       </p>
       <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+             {% if query %}
+       <form method="post" action="{% url 'request_material' %}" class="inline">
+         {% csrf_token %}
+         <input type="hidden" name="topic" value="{{ query }}" />
+         <button type="submit" class="btn-tactile btn-pill px-4 py-2 text-xs"
+           style="background: linear-gradient(135deg, var(--purple-soft), var(--sky-soft)); color: var(--purple);">
+           🙋 Request Materi "{{ query|truncatechars:24 }}"
+         </button>
+       </form>
+     {% endif %}
         {% if query or selected_prodi or selected_semester or selected_doc_type %}
           <a href="{% url 'index' %}" class="btn-tactile btn-pill px-4 py-2 text-xs">
             {{ t.empty_reset_btn }}
@@ -424,7 +434,35 @@
       </div>
     </div>
   {% endif %}
+  <!-- WISHLIST REQUEST MATERI -->
+  {% if wishlist_requests %}
+    <section class="edu-card rounded-2xl p-5 sm:p-6 space-y-3 anim-enter" style="--stagger: 5;">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-extrabold">📌 Wishlist Materi yang Banyak Dicari</h2>
+          <p class="text-xs font-medium" style="color: var(--text-muted);">
+            Punya catatan untuk topik di bawah? Yuk bantu upload supaya teman-teman lain bisa belajar!
+          </p>
+        </div>
+        <a href="{% url 'upload_resource' %}" class="btn-tactile btn-sky btn-pill px-4 py-1.5 text-xs">
+          + Bantu Upload
+        </a>
+      </div>
 
+      <div class="flex flex-wrap gap-2">
+        {% for item in wishlist_requests %}
+          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-bold"
+            style="background-color: var(--bg-elevated); border-color: var(--border-main);">
+            <span>{{ item.topic }}</span>
+            <span class="font-mono-code text-[10px] px-2 py-0.5 rounded-full text-white"
+              style="background: linear-gradient(135deg, #8B5CF6, #0EA5E9);">
+              {{ item.request_count }}x dicari
+            </span>
+          </span>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
 </div>
 {{ owl_quotes|json_script:"owl-quotes-data" }}
 {% endblock %}
