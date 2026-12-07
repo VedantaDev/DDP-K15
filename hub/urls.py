@@ -9,4 +9,14 @@ urlpatterns = [
     path("logout/", auth_views.logout_view, name="logout"),
     path("upload/", auth_views.upload_resource_view, name="upload_resource"),
     path("resource/<int:pk>/", search_views.resource_detail_view, name="resource_detail"),
+    path(
+        "resource/<int:pk>/preview/",
+        search_views.resource_pdf_preview_view,
+        name="resource_pdf_preview",
+    ),
+    path(
+        "resource/<int:pk>/download/",
+        search_views.resource_pdf_download_view,
+        name="resource_pdf_download",
+    ),
 ]

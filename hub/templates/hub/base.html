@@ -1,299 +1,611 @@
-{% load socialaccount %}<!DOCTYPE html>
-<html lang="id" class="dark">
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}AKH Fasilkom UI — Academic Knowledge Hub{% endblock %}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
-                    },
-                    colors: {
-                        obsidian: '#09090B',
-                        surface: '#111114',
-                        elevated: '#18181B',
-                        canvasbg: '#0B0B0E',
-                        ink: '#F4F4F5',
-                        subink: '#A1A1AA',
-                        mutedink: '#71717A',
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        * { box-sizing: border-box; }
-        html {
-            color-scheme: dark;
-            background-color: #09090B;
-        }
-        body {
-            background-color: #09090B;
-            color: #F4F4F5;
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            margin: 0;
-            padding: 0;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}TemanPacil — Catatan &amp; Arsip Materi Fasilkom UI{% endblock %}</title>
 
-        /* Subtle scrollbar */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #09090B; }
-        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.22); }
+  <!-- Anti-Flash Theme Script (Runs synchronously before first paint) -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('temanpacil-theme');
+        document.documentElement.setAttribute('data-theme', saved === 'light' ? 'light' : 'dark');
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
 
-        /* Sticky navbar subtle backdrop */
-        .glass-bar {
-            background: rgba(9, 9, 11, 0.84);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-        }
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-        /* Sleek dark styling for Django form widgets (.form-control, .form-select, .form-check-input) */
-        .form-control,
-        .form-select {
-            width: 100%;
-            background-color: #09090B;
-            color: #F4F4F5;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 0.375rem;
-            padding: 0.5rem 0.75rem;
-            font-size: 13px;
-            line-height: 1.45;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
-            outline: none;
-        }
-        input.form-control:not([type="file"]),
-        select.form-select {
-            height: 36px;
-            padding-top: 0;
-            padding-bottom: 0;
-        }
-        textarea.form-control {
-            padding: 0.625rem 0.75rem;
-            resize: vertical;
-            min-height: 76px;
-        }
-        .form-control::placeholder {
-            color: #71717A;
-        }
-        .form-control:focus,
-        .form-select:focus {
-            border-color: rgba(59, 130, 246, 0.65);
-            box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.22);
-        }
-        .form-select option {
-            background-color: #111114;
-            color: #F4F4F5;
-        }
-        .form-check-input {
-            width: 16px;
-            height: 16px;
-            accent-color: #10B981;
-            background-color: #09090B;
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            border-radius: 0.25rem;
-            cursor: pointer;
-            flex-shrink: 0;
-        }
-        /* OTP centered input override */
-        .otp-field-wrap input.form-control {
-            height: 46px;
-            font-family: 'JetBrains Mono', ui-monospace, monospace;
-            font-size: 18px;
-            font-weight: 600;
-            letter-spacing: 0.32em;
-            text-align: center;
-        }
-        /* Django error lists */
-        ul.errorlist {
-            list-style: none;
-            padding: 0;
-            margin: 0.35rem 0 0 0;
-            font-size: 11.5px;
-            color: #F87171;
-        }
-        ul.errorlist li + li {
-            margin-top: 0.15rem;
-        }
-    </style>
+  <!-- Tailwind CSS CDN (Layout Utilities Only) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS: COZY DARK MODE (PRIMARY) & WARM CREAM NOTEBOOK (LIGHT)
+       ========================================================================= */
+    :root,
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-canvas: #121724;
+      --dot-color: rgba(238, 242, 255, 0.065);
+      --bg-surface: #192033;
+      --bg-elevated: #212A42;
+      --bg-input: #141A2A;
+      --border-main: #2D3958;
+      --border-strong: #3E4E75;
+      --shadow-solid: #0A0E17;
+
+      --text-primary: #EEF2FF;
+      --text-muted: #96A4C4;
+
+      --sky: #60A5FA;
+      --sky-dark: #2B72CC;
+      --sky-soft: #1B2C4A;
+      --sky-ink: #081526;
+
+      --amber: #FBBF24;
+      --amber-dark: #C2870A;
+      --amber-soft: #352B17;
+      --amber-ink: #241904;
+
+      --mint: #34D399;
+      --mint-dark: #15996A;
+      --mint-soft: #14332C;
+      --mint-ink: #052117;
+
+      --coral: #FB7185;
+      --coral-dark: #C74257;
+      --coral-soft: #381D28;
+      --coral-ink: #290910;
+
+      --pdf-paper: #151C2E;
+      --pdf-ink: #E2E8F0;
+      --mark-bg: rgba(251, 191, 36, 0.22);
+      --mark-ink: #FBBF24;
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg-canvas: #FAF6EE;
+      --dot-color: rgba(30, 41, 59, 0.085);
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #F3ECE0;
+      --bg-input: #FAF7F1;
+      --border-main: #DFD5C3;
+      --border-strong: #C6B9A0;
+      --shadow-solid: #CFC2A9;
+
+      --text-primary: #1E293B;
+      --text-muted: #5B677E;
+
+      --sky: #2563EB;
+      --sky-dark: #1A46AB;
+      --sky-soft: #E6F0FE;
+      --sky-ink: #FFFFFF;
+
+      --amber: #D97706;
+      --amber-dark: #A65803;
+      --amber-soft: #FEF3D6;
+      --amber-ink: #FFFFFF;
+
+      --mint: #059669;
+      --mint-dark: #036E4C;
+      --mint-soft: #DEF7EC;
+      --mint-ink: #FFFFFF;
+
+      --coral: #E11D48;
+      --coral-dark: #AD1335;
+      --coral-soft: #FDE8EC;
+      --coral-ink: #FFFFFF;
+
+      --pdf-paper: #FFFDF8;
+      --pdf-ink: #1E293B;
+      --mark-bg: #FDEAA8;
+      --mark-ink: #8C4E00;
+    }
+
+    /* Theme-conditional SVG / UI visibility */
+    [data-theme="light"] .theme-dark-only { display: none !important; }
+    :root:not([data-theme="light"]) .theme-light-only,
+    [data-theme="dark"] .theme-light-only { display: none !important; }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(var(--dot-color) 1.5px, transparent 1.5px);
+      background-size: 22px 22px;
+      color: var(--text-primary);
+      transition: background-color 0.22s ease, color 0.22s ease;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* =========================================================================
+       STATIONERY SURFACES & TACTILE 3D BUTTONS
+       ========================================================================= */
+    .stationery-card {
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-main);
+      border-radius: 18px;
+      box-shadow: 0 3px 0 var(--shadow-solid);
+      transition: background-color 0.22s ease, border-color 0.2s ease, transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .binder-card {
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-main);
+      border-radius: 16px;
+      box-shadow: 0 3px 0 var(--shadow-solid);
+      overflow: hidden;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.22s ease;
+    }
+
+    .binder-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 0 var(--shadow-solid);
+      border-color: var(--border-strong);
+    }
+
+    .binder-card .sticker-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.18s ease;
+    }
+
+    .binder-card:hover .sticker-tag {
+      transform: rotate(-1.5deg);
+    }
+
+    /* Document Type Accent Helpers */
+    .doc-CATATAN   { --doc-accent: var(--sky);   --doc-soft: var(--sky-soft); }
+    .doc-RANGKUMAN { --doc-accent: var(--mint);  --doc-soft: var(--mint-soft); }
+    .doc-LATIHAN   { --doc-accent: var(--amber); --doc-soft: var(--amber-soft); }
+    .doc-UJIAN     { --doc-accent: var(--coral); --doc-soft: var(--coral-soft); }
+
+    .btn-tactile {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-weight: 700;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-main);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 3px 0 var(--shadow-solid);
+      cursor: pointer;
+      user-select: none;
+      text-decoration: none;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-tactile:hover:not(:disabled) {
+      filter: brightness(1.04);
+    }
+
+    .btn-tactile:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--shadow-solid) !important;
+    }
+
+    .btn-tactile:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-sky {
+      background-color: var(--sky);
+      border-color: var(--sky-dark);
+      color: var(--sky-ink);
+      box-shadow: 0 3px 0 var(--sky-dark);
+    }
+
+    .btn-mint {
+      background-color: var(--mint);
+      border-color: var(--mint-dark);
+      color: var(--mint-ink);
+      box-shadow: 0 3px 0 var(--mint-dark);
+    }
+
+    .btn-amber {
+      background-color: var(--amber);
+      border-color: var(--amber-dark);
+      color: var(--amber-ink);
+      box-shadow: 0 3px 0 var(--amber-dark);
+    }
+
+    .btn-coral {
+      background-color: var(--coral);
+      border-color: var(--coral-dark);
+      color: var(--coral-ink);
+      box-shadow: 0 3px 0 var(--coral-dark);
+    }
+
+    .btn-pill {
+      border-radius: 999px;
+    }
+
+    .stationery-input,
+    .form-control,
+    .form-select {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1.5px solid var(--border-main);
+      color: var(--text-primary);
+      border-radius: 12px;
+      padding: 0.625rem 0.875rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: border-color 0.15s ease, background-color 0.22s ease;
+    }
+
+    .stationery-input:focus,
+    .form-control:focus,
+    .form-select:focus {
+      outline: none;
+      border-color: var(--sky);
+    }
+
+    .stationery-input::placeholder,
+    .form-control::placeholder {
+      color: var(--text-muted);
+    }
+
+    .form-select option,
+    select.stationery-input option {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .form-check-input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--mint);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    ul.errorlist {
+      list-style: none;
+      padding: 0;
+      margin: 0.35rem 0 0 0;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--coral);
+    }
+
+    mark.snippet-mark {
+      background-color: var(--mark-bg);
+      color: var(--mark-ink);
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       OPTION A HERO COMPOSITION & MASCOT STAGE (ZERO OVERLAP)
+       ========================================================================= */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) 275px;
+      gap: 32px;
+      align-items: center;
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+
+    .owl-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 275px;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    .owl-svg-wrap {
+      width: 260px;
+      max-width: 100%;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .owl-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: hidden;
+    }
+
+    .owl-speech-bubble {
+      position: relative;
+      margin-top: 8px;
+      width: 100%;
+      min-height: 76px;
+      background-color: var(--bg-elevated);
+      border: 1.5px solid var(--border-main);
+      border-radius: 14px;
+      box-shadow: 0 3px 0 var(--shadow-solid);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      transition: background-color 0.22s ease, border-color 0.22s ease;
+    }
+
+    .owl-speech-bubble::before {
+      content: "";
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-bottom: 9px solid var(--border-main);
+    }
+
+    .owl-speech-bubble::after {
+      content: "";
+      position: absolute;
+      top: -6.5px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 6.5px solid transparent;
+      border-right: 6.5px solid transparent;
+      border-bottom: 7.5px solid var(--bg-elevated);
+    }
+
+    /* Bounded Owl Keyframes */
+    @keyframes owlFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes propFloatUp {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3.5px); }
+    }
+    @keyframes propFloatDown {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(3.5px); }
+    }
+    @keyframes owlBlink {
+      0%, 91%, 100% { transform: scaleY(1); }
+      95.5% { transform: scaleY(0.08); }
+    }
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0.4; transform: scale(0.88); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+    @keyframes zzzFloat {
+      0%   { opacity: 0; transform: translate(0px, 3px); }
+      45%  { opacity: 1; }
+      100% { opacity: 0; transform: translate(3px, -5px); }
+    }
+    @keyframes springBounce {
+      0%   { transform: scale(1) rotate(0deg); }
+      30%  { transform: scale(1.06, 0.94) rotate(-2.5deg); }
+      60%  { transform: scale(0.96, 1.05) rotate(2.5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .anim-owl-float { animation: owlFloat 3.8s ease-in-out infinite; }
+    .anim-bulb      { animation: propFloatUp 3.4s ease-in-out infinite; }
+    .anim-pencil    { animation: propFloatDown 3.6s ease-in-out infinite; }
+    .anim-star-a    { animation: starTwinkle 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-star-b    { animation: starTwinkle 3.0s ease-in-out 0.6s infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-zzz-a     { animation: zzzFloat 2.6s ease-in-out infinite; }
+    .anim-zzz-b     { animation: zzzFloat 2.6s ease-in-out 1.1s infinite; }
+    .owl-eyes-blink { animation: owlBlink 4.6s infinite; transform-origin: 140px 92px; }
+    .owl-bouncing   { animation: springBounce 0.42s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .toast-el       { animation: toastIn 0.2s ease-out forwards; }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col bg-obsidian text-ink font-sans selection:bg-blue-500/25 selection:text-blue-200">
+<body class="min-h-screen flex flex-col">
 
-    <!-- STICKY NAVBAR (56px) -->
-    <nav class="sticky top-0 z-30 h-[56px] w-full glass-bar border-b border-white/[0.08]">
-        <div class="max-w-[1320px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
-            <!-- Left: Brand + Primary Navigation -->
-            <div class="flex items-center gap-6 min-w-0">
-                <a href="{% url 'index' %}" class="flex items-center gap-2.5 group shrink-0 focus:outline-none">
-                    <span class="flex flex-col w-[2.5px] h-[18px] rounded-[1px] overflow-hidden">
-                        <span class="flex-1 bg-[#2563EB]"></span>
-                        <span class="flex-1 bg-[#DC2626]"></span>
-                    </span>
-                    <span class="flex items-baseline gap-1.5">
-                        <span class="text-[14px] font-semibold tracking-tight text-ink group-hover:text-white transition-colors">AKH</span>
-                        <span class="hidden sm:inline text-[12px] text-mutedink">/ Fasilkom UI</span>
-                    </span>
-                </a>
-
-                <div class="hidden md:flex items-center gap-1">
-                    <a href="{% url 'index' %}"
-                        class="px-2.5 py-1.5 rounded-md text-[12.5px] transition-colors {% if request.resolver_match.url_name == 'index' or request.resolver_match.url_name == 'resource_detail' %}font-medium text-ink bg-elevated{% else %}text-subink hover:text-ink hover:bg-white/[0.04]{% endif %}">
-                        Arsip Materi
-                    </a>
-                    <a href="{% url 'upload_resource' %}"
-                        class="px-2.5 py-1.5 rounded-md text-[12.5px] transition-colors {% if request.resolver_match.url_name == 'upload_resource' %}font-medium text-ink bg-elevated{% else %}text-subink hover:text-ink hover:bg-white/[0.04]{% endif %}">
-                        Upload PDF
-                    </a>
-                </div>
-            </div>
-
-            <!-- Right: Quick Search Trigger & Auth Controls -->
-            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-                <button type="button" onclick="triggerGlobalSearch()"
-                    class="h-[32px] px-2.5 rounded-md bg-surface border border-white/[0.08] hover:border-white/[0.16] text-[12px] text-subink hover:text-ink flex items-center gap-2 transition-colors">
-                    <svg class="w-3.5 h-3.5 text-mutedink" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                        <circle cx="11" cy="11" r="7.5"/>
-                        <path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
-                    </svg>
-                    <span class="hidden sm:inline">Cari...</span>
-                    <kbd class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-obsidian border border-white/[0.08] text-mutedink">/</kbd>
-                </button>
-
-                {% if user.is_authenticated %}
-                    <a href="{% url 'upload_resource' %}"
-                        class="h-[32px] px-3 rounded-md bg-ink text-obsidian hover:bg-white text-[12px] font-semibold flex items-center gap-1.5 transition-colors">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
-                        </svg>
-                        <span class="hidden sm:inline">Upload Materi</span>
-                        <span class="sm:hidden">Upload</span>
-                    </a>
-
-                    <div class="hidden sm:inline-flex items-center gap-2 h-[32px] px-2.5 rounded-md bg-surface border border-white/[0.08]">
-                        <span class="w-5 h-5 rounded-full bg-elevated border border-white/[0.14] font-mono text-[10px] font-semibold text-ink flex items-center justify-center">
-                            {% if user.first_name %}{{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}{% else %}{{ user.username|slice:":2"|upper }}{% endif %}
-                        </span>
-                        <span class="text-[12px] text-ink max-w-[130px] truncate">{{ user.get_full_name|default:user.username }}</span>
-                    </div>
-
-                    <a href="{% url 'logout' %}"
-                        class="h-[32px] px-2.5 rounded-md bg-surface border border-white/[0.08] hover:border-red-500/40 text-[12px] text-subink hover:text-red-400 flex items-center transition-colors">
-                        Logout
-                    </a>
-                {% else %}
-                    <a href="{% provider_login_url 'google' %}"
-                        class="h-[32px] px-3 rounded-md bg-surface border border-white/[0.12] hover:border-white/[0.24] text-[12px] font-medium text-ink flex items-center gap-2 transition-colors">
-                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-                        </svg>
-                        <span class="hidden sm:inline">Continue with Google</span>
-                        <span class="sm:hidden">Masuk</span>
-                    </a>
-                {% endif %}
-            </div>
+  <!-- CLEAN MINIMAL TEMANPACIL NAVBAR -->
+  <header class="sticky top-0 z-40 border-b-[1.5px]" style="background-color: var(--bg-surface); border-color: var(--border-main);">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Left: Small Blue Owl + Bold "TemanPacil" Wordmark ONLY -->
+      <a href="{% url 'index' %}" class="flex items-center gap-2.5 focus:outline-none group">
+        <div class="w-8 h-8 flex-shrink-0 transition-transform duration-150 group-hover:-rotate-6">
+          {% include 'hub/_owl_mascot.html' with variant='mini' owl_id='navbar' %}
         </div>
-    </nav>
+        <span class="font-extrabold text-lg sm:text-xl tracking-tight">TemanPacil</span>
+      </a>
 
-    <!-- MAIN CONTENT -->
-    <main class="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-6 py-6">
-        {% if messages %}
-            <div class="space-y-2 mb-5">
-                {% for message in messages %}
-                    <div data-alert
-                        class="rounded-lg px-4 py-3 text-[12.5px] border flex items-start justify-between gap-3 {% if 'error' in message.tags %}bg-red-500/10 border-red-500/30 text-red-300{% elif 'warning' in message.tags %}bg-amber-500/10 border-amber-500/30 text-amber-300{% elif 'success' in message.tags %}bg-emerald-500/10 border-emerald-500/30 text-emerald-300{% else %}bg-blue-500/10 border-blue-500/30 text-blue-300{% endif %}">
-                        <div class="flex items-start gap-2.5 leading-relaxed">
-                            <span class="mt-1.5 w-1.5 h-1.5 rounded-full shrink-0 {% if 'error' in message.tags %}bg-red-400{% elif 'warning' in message.tags %}bg-amber-400{% elif 'success' in message.tags %}bg-emerald-400{% else %}bg-blue-400{% endif %}"></span>
-                            <span>{{ message }}</span>
-                        </div>
-                        <button type="button" onclick="this.closest('[data-alert]').remove()"
-                            class="p-0.5 rounded text-current opacity-60 hover:opacity-100 transition-opacity shrink-0" aria-label="Tutup">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                            </svg>
-                        </button>
-                    </div>
-                {% endfor %}
-            </div>
+      <!-- Center: Essential Navigation Links -->
+      <nav class="hidden sm:flex items-center gap-1.5">
+        <a href="{% url 'index' %}"
+          class="px-3.5 py-1.5 rounded-xl text-sm font-bold transition-colors"
+          style="{% if request.resolver_match.url_name == 'index' or request.resolver_match.url_name == 'resource_detail' %}background-color: var(--sky-soft); color: var(--sky);{% else %}color: var(--text-muted);{% endif %}">
+          Jelajahi Materi
+        </a>
+        <a href="{% url 'upload_resource' %}"
+          class="px-3.5 py-1.5 rounded-xl text-sm font-bold transition-colors"
+          style="{% if request.resolver_match.url_name == 'upload_resource' %}background-color: var(--sky-soft); color: var(--sky);{% else %}color: var(--text-muted);{% endif %}">
+          Upload PDF
+        </a>
+      </nav>
+
+      <!-- Right: Tactile Theme Toggle + Auth Slot -->
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="toggleTheme()" class="btn-tactile btn-pill px-3 py-1.5 text-xs" title="Ganti Mode Malam / Mode Siang">
+          <!-- Moon Icon (Mode Malam) -->
+          <span class="theme-dark-only inline-flex items-center gap-1.5">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span class="hidden md:inline">Mode Malam</span>
+          </span>
+          <!-- Sun Icon (Mode Siang) -->
+          <span class="theme-light-only inline-flex items-center gap-1.5">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <span class="hidden md:inline">Mode Siang</span>
+          </span>
+        </button>
+
+        {% if user.is_authenticated %}
+          <div class="hidden sm:inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border-[1.5px] text-xs font-bold"
+            style="background-color: var(--bg-elevated); border-color: var(--border-main);">
+            <span class="w-5 h-5 rounded-full inline-flex items-center justify-center text-[10px] font-extrabold"
+              style="background-color: var(--mint); color: var(--mint-ink);">
+              {% if user.first_name %}{{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}{% else %}{{ user.username|slice:":2"|upper }}{% endif %}
+            </span>
+            <span class="max-w-[120px] truncate">{{ user.get_full_name|default:user.username }}</span>
+          </div>
+          <a href="{% url 'logout' %}" class="btn-tactile btn-pill px-3 py-1.5 text-xs">
+            Keluar
+          </a>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn-tactile btn-sky btn-pill px-4 py-1.5 text-xs">
+            Masuk
+          </a>
         {% endif %}
+      </div>
+    </div>
 
-        {% block content %}{% endblock %}
-    </main>
+    <!-- Mobile Compact Nav Row -->
+    <div class="sm:hidden flex items-center gap-2 px-4 pb-2.5">
+      <a href="{% url 'index' %}"
+        class="flex-1 py-1.5 rounded-xl text-center text-xs font-bold border-[1.5px]"
+        style="border-color: var(--border-main); {% if request.resolver_match.url_name == 'index' or request.resolver_match.url_name == 'resource_detail' %}background-color: var(--sky-soft); color: var(--sky);{% else %}color: var(--text-muted);{% endif %}">
+        Jelajahi Materi
+      </a>
+      <a href="{% url 'upload_resource' %}"
+        class="flex-1 py-1.5 rounded-xl text-center text-xs font-bold border-[1.5px]"
+        style="border-color: var(--border-main); {% if request.resolver_match.url_name == 'upload_resource' %}background-color: var(--sky-soft); color: var(--sky);{% else %}color: var(--text-muted);{% endif %}">
+        Upload PDF
+      </a>
+    </div>
+  </header>
 
-    <!-- MINIMAL TECHNICAL FOOTER -->
-    <footer class="border-t border-white/[0.08] bg-obsidian">
-        <div class="max-w-[1320px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11.5px] text-mutedink">
-            <div class="flex items-center gap-2">
-                <span class="font-medium text-subink">Academic Knowledge Hub</span>
-                <span>·</span>
-                <span>Fakultas Ilmu Komputer Universitas Indonesia</span>
+  <!-- MAIN PAGE CONTENT (NO FOOTER — COMFORTABLE BOTTOM PADDING) -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 pt-7 pb-16 flex-1">
+    {% if messages %}
+      <div class="space-y-2.5 mb-6">
+        {% for message in messages %}
+          <div data-alert class="p-3.5 rounded-xl border-[1.5px] text-xs sm:text-sm font-semibold flex items-start justify-between gap-3"
+            style="{% if 'error' in message.tags %}background-color: var(--coral-soft); border-color: var(--coral); color: var(--text-primary);{% elif 'warning' in message.tags %}background-color: var(--amber-soft); border-color: var(--amber); color: var(--text-primary);{% elif 'success' in message.tags %}background-color: var(--mint-soft); border-color: var(--mint); color: var(--text-primary);{% else %}background-color: var(--sky-soft); border-color: var(--sky); color: var(--text-primary);{% endif %}">
+            <div class="flex items-start gap-2.5 leading-relaxed">
+              <span class="mt-1.5 w-2 h-2 rounded-full flex-shrink-0"
+                style="{% if 'error' in message.tags %}background-color: var(--coral);{% elif 'warning' in message.tags %}background-color: var(--amber);{% elif 'success' in message.tags %}background-color: var(--mint);{% else %}background-color: var(--sky);{% endif %}"></span>
+              <span>{{ message }}</span>
             </div>
-            <div class="font-mono text-[11px] flex items-center gap-2">
-                <span>pdfplumber</span>
-                <span class="text-white/15">·</span>
-                <span>scikit-learn TF-IDF</span>
-            </div>
-        </div>
-    </footer>
+            <button type="button" onclick="this.closest('[data-alert]').remove()"
+              class="opacity-70 hover:opacity-100 font-bold text-sm leading-none px-1" aria-label="Tutup">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
 
-    <script>
-        const INDEX_URL = "{% url 'index' %}";
+    {% block content %}{% endblock %}
+  </main>
 
-        function triggerGlobalSearch() {
-            const inp = document.getElementById('searchInput');
-            if (inp) {
-                inp.focus();
-                inp.select();
-            } else {
-                window.location.href = INDEX_URL + '?focus=1';
-            }
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    const INDEX_URL = "{% url 'index' %}";
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = 'toast-el pointer-events-auto px-4 py-2.5 rounded-xl border-[1.5px] text-xs sm:text-sm font-bold';
+      el.style.backgroundColor = 'var(--bg-surface)';
+      el.style.borderColor = 'var(--border-strong)';
+      el.style.boxShadow = '0 3px 0 var(--shadow-solid)';
+      el.style.color = 'var(--text-primary)';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 2400);
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'dark';
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('temanpacil-theme', next);
+      } catch (e) {}
+      showToast(next === 'dark'
+        ? 'Mode Malam aktif — nyaman buat belajar malam.'
+        : 'Mode Siang aktif — tampilan kertas krem hangat.');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const active = document.activeElement;
+      const isTyping = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT' || active.isContentEditable);
+      if (e.key === '/' && !isTyping) {
+        const searchBox = document.getElementById('smart-search-input');
+        if (searchBox) {
+          e.preventDefault();
+          searchBox.focus();
+          searchBox.select();
         }
+      }
+    });
 
-        document.addEventListener('keydown', (e) => {
-            const tag = document.activeElement ? document.activeElement.tagName : '';
-            const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (document.activeElement && document.activeElement.isContentEditable);
-            if (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing)) {
-                e.preventDefault();
-                triggerGlobalSearch();
-            }
+    document.addEventListener('DOMContentLoaded', () => {
+      // Turn comma-separated resource tags into neat #tag chips
+      document.querySelectorAll('[data-raw-tags]').forEach((container) => {
+        const raw = container.getAttribute('data-raw-tags') || '';
+        const clickable = container.getAttribute('data-clickable-tags') === 'true';
+        const tags = raw.split(',').map((t) => t.trim()).filter(Boolean);
+        if (!tags.length) return;
+        container.innerHTML = '';
+        tags.forEach((tag) => {
+          const clean = '#' + tag.replace(/^#+/, '');
+          if (clickable) {
+            const a = document.createElement('a');
+            a.href = INDEX_URL + '?q=' + encodeURIComponent(tag.replace(/^#+/, ''));
+            a.className = 'font-mono-code text-[11px] px-2 py-0.5 rounded-md hover:underline';
+            a.style.backgroundColor = 'var(--bg-elevated)';
+            a.style.color = 'var(--sky)';
+            a.textContent = clean;
+            container.appendChild(a);
+          } else {
+            const span = document.createElement('span');
+            span.className = 'font-mono-code text-[11px] px-2 py-0.5 rounded-md';
+            span.style.backgroundColor = 'var(--bg-elevated)';
+            span.style.color = 'var(--text-muted)';
+            span.textContent = clean;
+            container.appendChild(span);
+          }
         });
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const params = new URLSearchParams(window.location.search);
-            if (params.get('focus') === '1') {
-                const inp = document.getElementById('searchInput');
-                if (inp) inp.focus();
-            }
-
-            // Enhance comma-separated tags into sleek #tag pills while preserving server fallback
-            document.querySelectorAll('[data-raw-tags]').forEach((container) => {
-                const raw = container.getAttribute('data-raw-tags') || '';
-                const tags = raw.split(',').map((t) => t.trim()).filter(Boolean);
-                if (!tags.length) return;
-                container.innerHTML = '';
-                tags.forEach((tag) => {
-                    const a = document.createElement('a');
-                    a.href = INDEX_URL + '?q=' + encodeURIComponent(tag);
-                    a.className = 'px-1.5 py-0.5 rounded bg-obsidian border border-white/[0.08] hover:border-white/[0.2] font-mono text-[10.5px] text-subink hover:text-ink transition-colors';
-                    a.textContent = '#' + tag.replace(/^#+/, '');
-                    container.appendChild(a);
-                });
-            });
-        });
-    </script>
-    {% block extra_js %}{% endblock %}
+      });
+    });
+  </script>
+  {% block extra_js %}{% endblock %}
 </body>
 </html>

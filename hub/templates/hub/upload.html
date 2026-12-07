@@ -1,234 +1,193 @@
 {% extends "hub/base.html" %}
-{% block title %}Unggah Sumber Belajar (PDF) — AKH Fasilkom UI{% endblock %}
+{% block title %}Upload Materi PDF — TemanPacil{% endblock %}
 
 {% block content %}
-<div class="space-y-5">
+<div class="max-w-3xl mx-auto space-y-6">
+  <div class="space-y-1">
+    <h1 class="text-2xl font-extrabold">Upload Materi PDF</h1>
+    <p class="text-sm font-medium leading-relaxed" style="color: var(--text-muted);">
+      Sistem otomatis mengekstrak teks per halaman via <span class="font-mono-code">pdfplumber</span> dan memeriksa kemiripan <span class="font-mono-code">TF-IDF</span> sebelum dipublikasikan ke katalog TemanPacil.
+    </p>
+  </div>
 
-    <!-- Page Header -->
-    <div class="pb-3 border-b border-white/[0.08]">
-        <h1 class="text-[18px] font-semibold text-ink tracking-tight">Unggah Sumber Belajar (PDF)</h1>
-        <p class="text-[12.5px] text-subink mt-0.5 leading-relaxed">
-            Dokumen otomatis diekstrak per halaman oleh <span class="font-mono text-ink/90">pdfplumber</span> dan diperiksa kemiripannya menggunakan <span class="font-mono text-ink/90">scikit-learn TF-IDF</span>.
-        </p>
+  <form method="post" enctype="multipart/form-data" class="stationery-card p-6 sm:p-7 space-y-6">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="p-3.5 rounded-xl border-[1.5px] text-xs font-semibold"
+        style="background-color: var(--coral-soft); border-color: var(--coral); color: var(--text-primary);">
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    <!-- Interactive Stationery PDF Dropzone -->
+    <div>
+      <div id="pdfDropzone"
+        class="relative p-6 rounded-2xl border-2 border-dashed text-center space-y-3 transition-colors"
+        style="background-color: var(--bg-input); border-color: var(--border-strong);">
+        <div class="absolute inset-0 opacity-0 cursor-pointer z-10 [&>input]:w-full [&>input]:h-full [&>input]:cursor-pointer">
+          {{ form.file }}
+        </div>
+        <div class="pointer-events-none space-y-2">
+          <div class="w-11 h-11 mx-auto rounded-xl border-[1.5px] flex items-center justify-center"
+            style="background-color: var(--sky-soft); border-color: var(--sky); color: var(--sky);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <div id="pickedFileLabel" class="font-bold text-sm sm:text-base">
+            Klik atau tarik &amp; lepas file .PDF di sini
+          </div>
+          <p id="pickedFileMeta" class="font-mono-code text-xs" style="color: var(--text-muted);">
+            Format .pdf &middot; Ekstraksi halaman otomatis &amp; cek duplikat TF-IDF
+          </p>
+        </div>
+      </div>
+      {{ form.file.errors }}
     </div>
 
-    <!-- Split Layout: Left Upload Form (7/12) | Right TF-IDF Pipeline Info (5/12) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- Metadata Fields -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="sm:col-span-2">
+        <label for="{{ form.title.id_for_label }}" class="block text-xs font-bold uppercase tracking-wide mb-1.5">
+          Judul Dokumen
+        </label>
+        {{ form.title }}
+        {{ form.title.errors }}
+      </div>
 
-        <!-- LEFT: UPLOAD FORM (7/12) -->
-        <form method="post" enctype="multipart/form-data"
-            class="lg:col-span-7 bg-surface border border-white/[0.08] rounded-lg p-5 space-y-4">
-            {% csrf_token %}
+      <div>
+        <label for="{{ form.course_name.id_for_label }}" class="block text-xs font-bold uppercase tracking-wide mb-1.5">
+          Mata Kuliah
+        </label>
+        {{ form.course_name }}
+        {{ form.course_name.errors }}
+      </div>
 
-            {% if form.non_field_errors %}
-                <div class="rounded-md p-3 bg-red-500/10 border border-red-500/30 text-[12.5px] text-red-300">
-                    {{ form.non_field_errors }}
-                </div>
-            {% endif %}
+      <div>
+        <label for="{{ form.prodi.id_for_label }}" class="block text-xs font-bold uppercase tracking-wide mb-1.5">
+          Program Studi
+        </label>
+        {{ form.prodi }}
+        {{ form.prodi.errors }}
+      </div>
 
-            <!-- Judul Materi -->
-            <div>
-                <label for="{{ form.title.id_for_label }}" class="block text-[11.5px] font-medium text-subink mb-1">
-                    Judul Materi
-                </label>
-                {{ form.title }}
-                {{ form.title.errors }}
-            </div>
+      <div>
+        <label for="{{ form.semester.id_for_label }}" class="block text-xs font-bold uppercase tracking-wide mb-1.5">
+          Semester <span class="font-mono-code font-normal" style="color: var(--text-muted);">(1–8)</span>
+        </label>
+        {{ form.semester }}
+        {{ form.semester.errors }}
+      </div>
 
-            <!-- Nama Mata Kuliah & Program Studi -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                    <label for="{{ form.course_name.id_for_label }}" class="block text-[11.5px] font-medium text-subink mb-1">
-                        Nama Mata Kuliah
-                    </label>
-                    {{ form.course_name }}
-                    {{ form.course_name.errors }}
-                </div>
-                <div>
-                    <label for="{{ form.prodi.id_for_label }}" class="block text-[11.5px] font-medium text-subink mb-1">
-                        Program Studi
-                    </label>
-                    {{ form.prodi }}
-                    {{ form.prodi.errors }}
-                </div>
-            </div>
+      <div>
+        <label for="{{ form.doc_type.id_for_label }}" class="block text-xs font-bold uppercase tracking-wide mb-1.5">
+          Jenis Dokumen
+        </label>
+        {{ form.doc_type }}
+        {{ form.doc_type.errors }}
+      </div>
 
-            <!-- Semester, Jenis Dokumen, Tahun Kurikulum -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                    <label for="{{ form.semester.id_for_label }}" class="block text-[11.5px] font-medium text-subink mb-1">
-                        Semester <span class="font-mono text-mutedink font-normal">(1–8)</span>
-                    </label>
-                    {{ form.semester }}
-                    {{ form.semester.errors }}
-                </div>
-                <div>
-                    <label for="{{ form.doc_type.id_for_label }}" class="block text-[11.5px] font-medium text-subink mb-1">
-                        Jenis Dokumen
-                    </label>
-                    {{ form.doc_type }}
-                    {{ form.doc_type.errors }}
-                </div>
-                <div>
-                    <label for="{{ form.curriculum_year.id_for_label }}" class="block text-[11.5px] font-medium text-subink mb-1">
-                        Kurikulum
-                    </label>
-                    {{ form.curriculum_year }}
-                    {{ form.curriculum_year.errors }}
-                </div>
-            </div>
+      <div>
+        <label for="{{ form.curriculum_year.id_for_label }}" class="block text-xs font-bold uppercase tracking-wide mb-1.5">
+          Tahun Kurikulum
+        </label>
+        {{ form.curriculum_year }}
+        {{ form.curriculum_year.errors }}
+      </div>
 
-            <!-- Deskripsi -->
-            <div>
-                <label for="{{ form.description.id_for_label }}" class="block text-[11.5px] font-medium text-subink mb-1">
-                    Deskripsi <span class="text-mutedink font-normal">(opsional)</span>
-                </label>
-                {{ form.description }}
-                {{ form.description.errors }}
-            </div>
+      <div>
+        <label for="{{ form.tags.id_for_label }}" class="block text-xs font-bold uppercase tracking-wide mb-1.5">
+          Tags <span class="font-normal normal-case" style="color: var(--text-muted);">(opsional — auto-tag TF-IDF)</span>
+        </label>
+        <div class="font-mono-code">
+          {{ form.tags }}
+        </div>
+        {{ form.tags.errors }}
+      </div>
 
-            <!-- Tags -->
-            <div>
-                <label for="{{ form.tags.id_for_label }}" class="block text-[11.5px] font-medium text-subink mb-1">
-                    Tags <span class="text-mutedink font-normal">(opsional — kosongkan untuk auto-tag TF-IDF)</span>
-                </label>
-                <div class="font-mono">
-                    {{ form.tags }}
-                </div>
-                {{ form.tags.errors }}
-            </div>
-
-            <!-- PDF Dropzone -->
-            <div>
-                <label for="{{ form.file.id_for_label }}" class="block text-[11.5px] font-medium text-subink mb-1">
-                    File PDF
-                </label>
-                <div id="pdfDropzone"
-                    class="relative border border-dashed border-white/[0.16] hover:border-white/[0.3] bg-obsidian rounded-lg p-6 text-center transition-colors">
-                    <div class="absolute inset-0 opacity-0 cursor-pointer z-10 [&>input]:w-full [&>input]:h-full [&>input]:cursor-pointer">
-                        {{ form.file }}
-                    </div>
-                    <div class="pointer-events-none space-y-1.5">
-                        <div class="w-8 h-8 mx-auto rounded-md bg-surface border border-white/[0.08] flex items-center justify-center text-subink">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z"/>
-                            </svg>
-                        </div>
-                        <div id="pickedFileLabel" class="text-[12.5px] font-medium text-ink">
-                            Klik atau seret file .PDF ke area ini
-                        </div>
-                        <div id="pickedFileMeta" class="font-mono text-[10.5px] text-mutedink">
-                            Format .pdf · Ekstraksi teks otomatis per halaman
-                        </div>
-                    </div>
-                </div>
-                {{ form.file.errors }}
-            </div>
-
-            <!-- Form Actions -->
-            <div class="pt-2 border-t border-white/[0.08] flex items-center justify-end gap-2">
-                <a href="{% url 'index' %}"
-                    class="h-[36px] px-4 rounded-md border border-white/[0.1] hover:border-white/[0.2] text-[12px] text-subink hover:text-ink inline-flex items-center transition-colors">
-                    Batal
-                </a>
-                <button type="submit"
-                    class="h-[36px] px-5 rounded-md bg-ink text-obsidian hover:bg-white text-[12.5px] font-semibold transition-colors">
-                    Unggah &amp; Indeks Dokumen
-                </button>
-            </div>
-        </form>
-
-        <!-- RIGHT: TF-IDF GATEKEEPER & PIPELINE METADATA (5/12) -->
-        <aside class="lg:col-span-5 space-y-4 lg:sticky lg:top-[76px]">
-            <div class="bg-surface border border-white/[0.08] rounded-lg p-4 space-y-3">
-                <div class="flex items-center justify-between">
-                    <span class="font-mono text-[10.5px] uppercase tracking-wider text-mutedink">TF-IDF Gatekeeper</span>
-                    <span class="font-mono text-[10px] text-emerald-400">check_duplicate()</span>
-                </div>
-                <p class="text-[12px] text-subink leading-relaxed">
-                    Setiap dokumen baru dibandingkan terhadap seluruh arsip menggunakan <span class="font-mono text-ink/90">cosine_similarity</span> sebelum disimpan:
-                </p>
-                <div class="space-y-2">
-                    <div class="p-3 rounded-md bg-obsidian border border-emerald-500/25">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[12px] font-semibold text-emerald-400">Dokumen Unik</span>
-                            <span class="font-mono text-[10.5px] text-emerald-400/90">&lt; 50%</span>
-                        </div>
-                        <p class="text-[11px] text-subink mt-0.5 leading-relaxed">
-                            Lolos validasi duplikat dan menghasilkan saran tag otomatis jika kolom tags dikosongkan.
-                        </p>
-                    </div>
-
-                    <div class="p-3 rounded-md bg-obsidian border border-amber-500/25">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[12px] font-semibold text-amber-400">Kemiripan Sedang</span>
-                            <span class="font-mono text-[10.5px] text-amber-400/90">50% – 79%</span>
-                        </div>
-                        <p class="text-[11px] text-subink mt-0.5 leading-relaxed">
-                            Menampilkan catatan peringatan kemiripan dengan materi yang sudah ada, namun dokumen tetap disimpan.
-                        </p>
-                    </div>
-
-                    <div class="p-3 rounded-md bg-obsidian border border-red-500/25">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[12px] font-semibold text-red-400">Terdeteksi Duplikat</span>
-                            <span class="font-mono text-[10.5px] text-red-400/90">&gt;= 80%</span>
-                        </div>
-                        <p class="text-[11px] text-subink mt-0.5 leading-relaxed">
-                            Unggahan ditolak otomatis apabila melewati ambang batas kemiripan 80%.
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-surface border border-white/[0.08] rounded-lg p-4 space-y-2 font-mono text-[11px] text-subink">
-                <div class="text-[10px] uppercase tracking-wider text-mutedink">Pipeline Steps</div>
-                <div>1. pdfplumber.open(file) -&gt; extract_pdf_by_page()</div>
-                <div>2. TfidfVectorizer().fit_transform(corpus)</div>
-                <div>3. cosine_similarity(new_vec, archive_vecs)</div>
-                <div>4. extract_auto_tags(top_n=4) jika tags kosong</div>
-            </div>
-        </aside>
-
+      <div class="sm:col-span-2">
+        <label for="{{ form.description.id_for_label }}" class="block text-xs font-bold uppercase tracking-wide mb-1.5">
+          Ringkasan Singkat <span class="font-normal normal-case" style="color: var(--text-muted);">(opsional)</span>
+        </label>
+        {{ form.description }}
+        {{ form.description.errors }}
+      </div>
     </div>
+
+    <!-- TF-IDF Duplicate Gatekeeper Reference Strip -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+      <div class="p-3 rounded-xl border-[1.5px] space-y-0.5"
+        style="background-color: var(--mint-soft); border-color: var(--mint);">
+        <div class="font-extrabold flex items-center justify-between" style="color: var(--mint);">
+          <span>Unik</span>
+          <span class="font-mono-code">&lt; 50%</span>
+        </div>
+        <p style="color: var(--text-muted);">Lolos &amp; buat auto-tag otomatis</p>
+      </div>
+      <div class="p-3 rounded-xl border-[1.5px] space-y-0.5"
+        style="background-color: var(--amber-soft); border-color: var(--amber);">
+        <div class="font-extrabold flex items-center justify-between" style="color: var(--amber);">
+          <span>Mirip Sebagian</span>
+          <span class="font-mono-code">50–79%</span>
+        </div>
+        <p style="color: var(--text-muted);">Disimpan dengan catatan kemiripan</p>
+      </div>
+      <div class="p-3 rounded-xl border-[1.5px] space-y-0.5"
+        style="background-color: var(--coral-soft); border-color: var(--coral);">
+        <div class="font-extrabold flex items-center justify-between" style="color: var(--coral);">
+          <span>Duplikat</span>
+          <span class="font-mono-code">&ge; 80%</span>
+        </div>
+        <p style="color: var(--text-muted);">Ditolak otomatis agar katalog bersih</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-end gap-3 pt-1">
+      <a href="{% url 'index' %}" class="btn-tactile px-5 py-2.5 text-sm">Batal</a>
+      <button type="submit" class="btn-tactile btn-sky px-6 py-2.5 text-sm">
+        Publikasikan ke Katalog
+      </button>
+    </div>
+  </form>
 </div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const fileInput = document.getElementById('{{ form.file.id_for_label }}');
-        const dropzone = document.getElementById('pdfDropzone');
-        const label = document.getElementById('pickedFileLabel');
-        const meta = document.getElementById('pickedFileMeta');
-        if (!fileInput || !dropzone || !label || !meta) return;
+  document.addEventListener('DOMContentLoaded', () => {
+    const fileInput = document.getElementById('{{ form.file.id_for_label }}');
+    const dropzone = document.getElementById('pdfDropzone');
+    const label = document.getElementById('pickedFileLabel');
+    const meta = document.getElementById('pickedFileMeta');
+    if (!fileInput || !dropzone || !label || !meta) return;
 
-        fileInput.addEventListener('change', () => {
-            const file = fileInput.files && fileInput.files[0];
-            if (file) {
-                const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
-                label.textContent = file.name;
-                label.classList.add('font-mono', 'text-emerald-400');
-                meta.textContent = sizeMb + ' MB · Siap diekstrak & diindeks';
-                dropzone.classList.add('border-emerald-500/40');
-            } else {
-                label.textContent = 'Klik atau seret file .PDF ke area ini';
-                label.classList.remove('font-mono', 'text-emerald-400');
-                meta.textContent = 'Format .pdf · Ekstraksi teks otomatis per halaman';
-                dropzone.classList.remove('border-emerald-500/40');
-            }
-        });
-
-        ['dragenter', 'dragover'].forEach((evt) => {
-            dropzone.addEventListener(evt, () => {
-                dropzone.classList.add('border-blue-500/60', 'bg-elevated/40');
-            });
-        });
-        ['dragleave', 'drop'].forEach((evt) => {
-            dropzone.addEventListener(evt, () => {
-                dropzone.classList.remove('border-blue-500/60', 'bg-elevated/40');
-            });
-        });
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (file) {
+        const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+        label.textContent = file.name;
+        label.style.color = 'var(--mint)';
+        meta.textContent = sizeMb + ' MB · Siap diekstrak & diperiksa TF-IDF';
+        dropzone.style.borderColor = 'var(--mint)';
+      } else {
+        label.textContent = 'Klik atau tarik & lepas file .PDF di sini';
+        label.style.color = '';
+        meta.textContent = 'Format .pdf · Ekstraksi halaman otomatis & cek duplikat TF-IDF';
+        dropzone.style.borderColor = 'var(--border-strong)';
+      }
     });
+
+    ['dragenter', 'dragover'].forEach((evt) => {
+      dropzone.addEventListener(evt, () => {
+        dropzone.style.borderColor = 'var(--sky)';
+      });
+    });
+    ['dragleave', 'drop'].forEach((evt) => {
+      dropzone.addEventListener(evt, () => {
+        if (!(fileInput.files && fileInput.files[0])) {
+          dropzone.style.borderColor = 'var(--border-strong)';
+        }
+      });
+    });
+  });
 </script>
 {% endblock %}

@@ -1,3 +1,4 @@
+from django.db.models import Avg, Count, Q
 from django.shortcuts import render
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
@@ -7,7 +8,17 @@ from ..services.nlp_engine import CUSTOM_STOPWORDS, find_page_snippet
 
 
 def index_view(request):
-    resources = Resource.objects.select_related("uploader").order_by("-created_at")
+    resources = (
+        Resource.objects.select_related("uploader")
+        .annotate(
+            avg_rating_raw=Avg("reviews__rating"),
+            review_count=Count("reviews"),
+            relevant_review_count=Count(
+                "reviews", filter=Q(reviews__is_still_relevant=True)
+            ),
+        )
+        .order_by("-created_at")
+    )
 
     query = request.GET.get("q", "").strip()
     prodi = request.GET.get("prodi", "").strip()
@@ -22,6 +33,20 @@ def index_view(request):
         resources = resources.filter(doc_type=doc_type)
 
     results = list(resources)
+
+    for res in results:
+        total_rev = getattr(res, "review_count", 0) or 0
+        res.total_reviews = total_rev
+        res.avg_rating_val = (
+            round(float(res.avg_rating_raw), 1)
+            if total_rev > 0 and res.avg_rating_raw is not None
+            else None
+        )
+        res.relevance_pct = (
+            round((res.relevant_review_count / total_rev) * 100)
+            if total_rev > 0
+            else 100
+        )
 
     if query and results:
         corpus = [query] + [
@@ -39,7 +64,9 @@ def index_view(request):
         for res, score in zip(results, scores):
             title_match = q_lower in f"{res.title} {res.course_name} {res.tags}".lower()
             if score > 0.01 or title_match:
-                res.relevance_score = round(max(float(score) * 100, 15.0 if title_match else 0.0), 1)
+                res.relevance_score = round(
+                    max(float(score) * 100, 15.0 if title_match else 0.0), 1
+                )
                 res.snippet_info = find_page_snippet(res.extracted_pages, query)
                 scored_results.append(res)
 
