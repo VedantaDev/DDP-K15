@@ -1,0 +1,42 @@
+{% extends "hub/base.html" %}
+{% block title %}{{ t.sso_gate_page_title }}{% endblock %}
+
+{% block content %}
+<div class="min-h-[60vh] flex items-center justify-center py-4">
+  <div class="edu-card rounded-2xl p-8 sm:p-9 max-w-md w-full text-center space-y-5 anim-enter relative overflow-hidden" style="--stagger: 0;">
+    <div class="absolute top-0 left-0 right-0 h-1.5" style="background: linear-gradient(90deg, #FACC15 0%, #0EA5E9 55%, #8B5CF6 100%);"></div>
+
+    <div class="w-36 mx-auto pt-1">
+      {% include 'hub/_owl_mascot.html' with variant='login' owl_id='sso_gate' %}
+    </div>
+
+    <div class="space-y-2">
+      <div class="flex justify-center">
+        <span class="status-badge status-pending">
+          <span class="status-dot"></span>
+          <span>{{ t.sso_gate_badge }}</span>
+        </span>
+      </div>
+      <h1 class="text-xl sm:text-2xl font-extrabold">
+        {{ t.sso_gate_heading_prefix }} <span class="brand-gradient-text">{{ t.sso_gate_heading_highlight }}</span>
+      </h1>
+      <p class="text-sm font-medium leading-relaxed" style="color: var(--text-muted);">
+        {{ t.sso_gate_desc }}
+      </p>
+    </div>
+
+    <div class="space-y-2.5 pt-1">
+      <a href="{{ sso_login_url }}" class="btn-tactile btn-sso-ui btn-pill w-full py-3.5 px-5 text-sm font-extrabold">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+        <span>{{ t.sso_full_access_cta }}</span>
+      </a>
+      <a href="{% url 'index' %}" class="btn-tactile btn-pill w-full py-2.5 px-5 text-xs">
+        &larr; {{ t.sso_gate_back_btn }}
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

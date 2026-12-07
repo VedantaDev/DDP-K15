@@ -49,9 +49,9 @@ CSRF_TRUSTED_ORIGINS = [
     )
 ]
 
-# Dukungan HTTPS reverse proxy di PythonAnywhere (penting agar callback Google OAuth memakai https://)
+# Dukungan HTTPS reverse proxy di PythonAnywhere (penting agar parameter service CAS & callback Google OAuth memakai https://)
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 if not DEBUG:
-    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
 
@@ -96,6 +96,8 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "hub.context_processors.sso_context",
+                "hub.context_processors.i18n_context",
             ],
         },
     },
@@ -206,3 +208,9 @@ SOCIALACCOUNT_PROVIDERS = {
         },
     }
 }
+
+# Autentikasi SSO UI (CAS 2.0) & Google Apps Script Relay
+SSO_UI_CAS_URL = "https://sso.ui.ac.id/cas2"
+SSO_RELAY_URL = os.getenv("SSO_RELAY_URL", "").strip()
+SSO_RELAY_SECRET = os.getenv("SSO_RELAY_SECRET", "").strip()
+SSO_FASILKOM_ONLY = os.getenv("SSO_FASILKOM_ONLY", "True").lower() == "true"

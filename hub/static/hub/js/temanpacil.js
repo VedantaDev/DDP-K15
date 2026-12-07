@@ -1,14 +1,15 @@
 /**
  * TemanPacil Interactive UI Controller
- * - Theme switcher (Mode Siang Bright Gradient / Mode Malam)
+ * - Theme switcher (Light / Dark)
  * - Global '/' & 'Ctrl+K' search focus shortcut
  * - #tag chip renderer
- * - canvas-confetti celebration burst & encouraging modal controller
+ * - Progressive AJAX bookmark toggle
+ * - Celebration modal controller
  */
 
 function showToast(msg) {
   const container = document.getElementById('toast-container');
-  if (!container) return;
+  if (!container || !msg) return;
   const el = document.createElement('div');
   el.className = 'toast-el pointer-events-auto px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-bold flex items-center gap-2';
   el.style.backgroundColor = 'var(--bg-surface)';
@@ -31,16 +32,14 @@ function toggleTheme() {
   try {
     localStorage.setItem('temanpacil-theme', next);
   } catch (e) {}
+  const i18n = window.TEMANPACIL_I18N || {};
   showToast(
     next === 'light'
-      ? 'Mode Cerah aktif — segar, bersih, dan penuh semangat!'
-      : 'Mode Malam aktif — nyaman untuk belajar larut malam.'
+      ? (i18n.themeLightToast || 'Mode Cerah aktif.')
+      : (i18n.themeDarkToast || 'Mode Malam aktif.')
   );
 }
 
-/**
- * Fire colorful confetti bursts using canvas-confetti CDN.
- */
 function launchCelebrationConfetti() {
   if (typeof window.confetti !== 'function') return;
 
@@ -93,6 +92,28 @@ function closeCelebrationModal() {
   modal.classList.remove('flex');
 }
 
+function _applyBookmarkButtonVisual(btn, isBookmarked, labelText) {
+  if (!btn) return;
+  btn.setAttribute('aria-pressed', isBookmarked ? 'true' : 'false');
+  if (isBookmarked) {
+    btn.style.backgroundColor = 'var(--sky-soft)';
+    btn.style.borderColor = 'var(--sky)';
+    btn.style.color = 'var(--sky)';
+  } else {
+    btn.style.backgroundColor = 'var(--bg-surface)';
+    btn.style.borderColor = 'var(--border-main)';
+    btn.style.color = 'var(--text-muted)';
+  }
+  const icon = btn.querySelector('[data-bookmark-icon]');
+  if (icon) {
+    icon.setAttribute('fill', isBookmarked ? 'currentColor' : 'none');
+  }
+  const label = btn.querySelector('[data-bookmark-label]');
+  if (label && labelText) {
+    label.textContent = labelText;
+  }
+}
+
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     closeCelebrationModal();
@@ -117,8 +138,9 @@ document.addEventListener('keydown', (e) => {
 
 document.addEventListener('DOMContentLoaded', () => {
   const indexUrl = window.TEMANPACIL_INDEX_URL || '/';
+  const i18n = window.TEMANPACIL_I18N || {};
 
-  // Turn comma-separated resource tags into neat #tag chips
+  // Render comma-separated resource tags into #tag chips
   document.querySelectorAll('[data-raw-tags]').forEach((container) => {
     const raw = container.getAttribute('data-raw-tags') || '';
     const clickable = container.getAttribute('data-clickable-tags') === 'true';
@@ -146,6 +168,46 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Progressive AJAX Bookmark Toggle
+  document.querySelectorAll('form[data-bookmark-form]').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      if (form.getAttribute('data-bookmark-reload') === 'true') {
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      const btn = form.querySelector('[data-bookmark-btn]');
+      const csrfInput = form.querySelector('input[name="csrfmiddlewaretoken"]');
+      if (!btn || btn.disabled) return;
+
+      btn.disabled = true;
+      try {
+        const resp = await fetch(form.action, {
+          method: 'POST',
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json',
+            'X-CSRFToken': csrfInput ? csrfInput.value : '',
+          },
+          credentials: 'same-origin',
+        });
+        if (!resp.ok) {
+          form.submit();
+          return;
+        }
+        const data = await resp.json();
+        _applyBookmarkButtonVisual(btn, Boolean(data.bookmarked), data.label);
+        if (data.toast) {
+          showToast(data.toast);
+        }
+      } catch (err) {
+        form.submit();
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  });
+
   // Trigger confetti celebration if server flagged a successful submission
   const celebrateFlag = document.querySelector('[data-celebrate-message]');
   if (celebrateFlag) {
@@ -153,11 +215,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const isReview = celebrateFlag.getAttribute('data-celebrate-kind') === 'review';
     if (isReview) {
       launchCelebrationConfetti();
-      showToast('Yeay! Ulasanmu berhasil disimpan!');
+      showToast(i18n.reviewSavedToast || 'Ulasan berhasil disimpan.');
     } else {
       openCelebrationModal(
-        'Yeay! Tugas & Materi Berhasil Dikumpulkan!',
-        messageText || 'Keren banget! Kontribusimu sudah tersimpan dan siap membantu teman-teman belajar.'
+        i18n.modalTitleDefault || 'Yeay! Tugas & Materi Berhasil Dikumpulkan!',
+        messageText || i18n.modalSubtitleDefault || ''
       );
     }
   }
