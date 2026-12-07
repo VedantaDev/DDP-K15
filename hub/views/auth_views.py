@@ -12,6 +12,7 @@ from ..models import Resource
 from ..permissions import is_sso_verified_user, sso_verified_required
 from ..services.nlp_engine import check_duplicate, extract_auto_tags
 from ..services.pdf_parser import extract_pdf_by_page
+from ..translations import get_lang, tr, translate_doc_type, translate_prodi
 
 
 def _get_safe_next_url(request) -> str:
@@ -94,17 +95,32 @@ def login_view(request):
 
 
 def logout_view(request):
+    saved_lang = get_lang(request)
     logout(request)
-    messages.info(
-        request, "Kamu sudah keluar dari akun. Masuk lagi untuk membuka file PDF."
-    )
+    request.session["lang"] = saved_lang
+    messages.info(request, tr(request, "msg_logout_info"))
     return redirect("index")
+
+
+def _localize_upload_form_choices(form, lang: str):
+    if "prodi" in form.fields:
+        form.fields["prodi"].choices = [
+            (code, translate_prodi(code, lang))
+            for code, _ in Resource.PRODI_CHOICES
+        ]
+    if "doc_type" in form.fields:
+        form.fields["doc_type"].choices = [
+            (code, translate_doc_type(code, lang))
+            for code, _ in Resource.DOC_TYPE_CHOICES
+        ]
 
 
 @sso_verified_required
 def upload_resource_view(request):
+    lang = get_lang(request)
     if request.method == "POST":
         form = ResourceUploadForm(request.POST, request.FILES)
+        _localize_upload_form_choices(form, lang)
         if form.is_valid():
             uploaded_file = request.FILES["file"]
             parsed = extract_pdf_by_page(uploaded_file)
@@ -114,7 +130,12 @@ def upload_resource_view(request):
                 matched = dup_result["matched_resource"]
                 messages.error(
                     request,
-                    f"Upload ditolak: Dokumen terdeteksi duplikat ({dup_result['score']}% mirip) dengan '{matched.title}'.",
+                    tr(
+                        request,
+                        "msg_upload_duplicate",
+                        score=dup_result["score"],
+                        title=matched.title,
+                    ),
                 )
                 return render(request, "hub/upload.html", {"form": form})
 
@@ -122,7 +143,12 @@ def upload_resource_view(request):
                 matched = dup_result["matched_resource"]
                 messages.warning(
                     request,
-                    f"Catatan: Dokumen memiliki kemiripan {dup_result['score']}% dengan '{matched.title}', namun tetap dipublikasikan.",
+                    tr(
+                        request,
+                        "msg_upload_similar",
+                        score=dup_result["score"],
+                        title=matched.title,
+                    ),
                 )
 
             resource = form.save(commit=False)
@@ -138,10 +164,11 @@ def upload_resource_view(request):
             resource.save()
             messages.success(
                 request,
-                "Yeay! Materi dan tugas berhasil dikumpulkan serta diindeks ke katalog TemanPacil!",
+                tr(request, "msg_upload_success"),
                 extra_tags="celebrate",
             )
             return redirect("resource_detail", pk=resource.pk)
     else:
         form = ResourceUploadForm()
+        _localize_upload_form_choices(form, lang)
     return render(request, "hub/upload.html", {"form": form})

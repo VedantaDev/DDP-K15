@@ -1,32 +1,51 @@
 {% extends "hub/base.html" %}
+{% load hub_extras %}
 {% block title %}{{ resource.title }} — TemanPacil{% endblock %}
 
 {% block content %}
 <div class="space-y-6">
 
-  <!-- Top Navigation & Protected Download Action -->
+  <!-- Top Navigation, Bookmark & Protected Download Action -->
   <div class="flex flex-wrap items-center justify-between gap-3 anim-enter" style="--stagger: 0;">
     <a href="{% url 'index' %}" class="btn-tactile btn-pill px-4 py-2 text-xs">
-      &larr; Kembali ke Jelajahi
+      &larr; {{ t.back_to_explore }}
     </a>
-    {% if is_sso_verified %}
-      <a href="{% url 'resource_pdf_download' resource.pk %}" class="btn-tactile btn-sky btn-pill px-5 py-2 text-xs">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        <span>Unduh PDF</span>
-      </a>
-    {% else %}
-      <div class="flex flex-wrap items-center gap-2">
+
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- Study List Bookmark Button (Available for all signed-in users: Viewer & SSO) -->
+      <form method="post" action="{% url 'toggle_bookmark' resource.pk %}" data-bookmark-form>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+        <button type="submit" data-bookmark-btn
+          aria-pressed="{% if is_bookmarked %}true{% else %}false{% endif %}"
+          class="btn-tactile btn-pill px-4 py-2 text-xs"
+          style="{% if is_bookmarked %}background-color: var(--sky-soft); border-color: var(--sky); color: var(--sky);{% endif %}">
+          <svg data-bookmark-icon width="14" height="14" viewBox="0 0 24 24"
+            fill="{% if is_bookmarked %}currentColor{% else %}none{% endif %}"
+            stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
+          </svg>
+          <span data-bookmark-label>{% if is_bookmarked %}{{ t.bookmark_saved }}{% else %}{{ t.bookmark_save }}{% endif %}</span>
+        </button>
+      </form>
+
+      {% if is_sso_verified %}
+        <a href="{% url 'resource_pdf_download' resource.pk %}" class="btn-tactile btn-sky btn-pill px-5 py-2 text-xs">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>{{ t.download_pdf }}</span>
+        </a>
+      {% else %}
         <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-bold opacity-75 cursor-not-allowed"
           style="background-color: var(--bg-elevated); border-color: var(--border-main); color: var(--text-muted);"
-          title="Unduh PDF dikhususkan untuk sivitas Fasilkom UI terverifikasi">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <span>Unduh PDF Terkunci</span>
+          title="{{ t.download_locked_title }}">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>{{ t.download_locked }}</span>
         </span>
         <a href="{% url 'sso_login' %}?next={{ request.get_full_path|urlencode:"" }}" class="btn-tactile btn-sso-ui btn-pill px-4 py-2 text-xs">
-          <span>Masuk dengan SSO UI untuk akses penuh</span>
+          <span>{{ t.sso_full_access_cta }}</span>
         </a>
-      </div>
-    {% endif %}
+      {% endif %}
+    </div>
   </div>
 
   <!-- Document Header Card -->
@@ -36,35 +55,34 @@
     <div class="flex flex-wrap items-center gap-2 pt-1">
       <span class="px-3 py-1 rounded-full text-xs font-bold border"
         style="background-color: var(--doc-soft, var(--sky-soft)); border-color: var(--doc-accent, var(--sky)); color: var(--doc-accent, var(--sky));">
-        {{ resource.get_doc_type_display }}
+        {{ resource|doc_type_label:current_lang }}
       </span>
 
-      <!-- Colorful Status Indicator -->
       {% if total_reviews > 0 and relevance_pct < 50 %}
         <span class="status-badge status-late">
           <span class="status-dot"></span>
-          <span>Perlu Pembaruan</span>
+          <span>{{ t.status_needs_update }}</span>
         </span>
       {% elif user.is_authenticated and resource.uploader_id == user.id %}
         <span class="status-badge status-success">
           <span class="status-dot"></span>
-          <span>Sudah Dikumpulkan</span>
+          <span>{{ t.status_submitted }}</span>
         </span>
       {% elif total_reviews > 0 %}
         <span class="status-badge status-success">
           <span class="status-dot"></span>
-          <span>Terverifikasi Relevan</span>
+          <span>{{ t.status_verified_relevant }}</span>
         </span>
       {% else %}
         <span class="status-badge status-pending">
           <span class="status-dot"></span>
-          <span>Menunggu Validasi</span>
+          <span>{{ t.status_pending }}</span>
         </span>
       {% endif %}
 
       <span class="font-mono-code text-xs font-semibold px-3 py-1 rounded-full border"
         style="background-color: var(--bg-elevated); border-color: var(--border-main); color: var(--text-muted);">
-        {{ resource.course_name }} &middot; Semester {{ resource.semester }} &middot; {{ resource.get_prodi_display }} &middot; {{ resource.curriculum_year }}
+        {{ resource.course_name }} &middot; {{ t.filter_semester_item }} {{ resource.semester }} &middot; {{ resource|prodi_label:current_lang }} &middot; {{ resource.curriculum_year }}
       </span>
     </div>
 
@@ -72,15 +90,17 @@
 
     <div class="flex flex-wrap items-center gap-2 text-xs font-medium" style="color: var(--text-muted);">
       <span class="inline-flex flex-wrap items-center gap-1.5">
-        <span>Dikumpulkan oleh <strong style="color: var(--text-primary);">{{ resource.uploader.get_full_name|default:resource.uploader.username }}</strong></span>
+        <span>{{ t.uploaded_by }} <strong style="color: var(--text-primary);">{{ resource.uploader.get_full_name|default:resource.uploader.username }}</strong></span>
         {% if resource.uploader.is_sso_member %}
-          <span class="status-badge status-success !px-2 !py-0.5 !text-[10px]" title="Sivitas Fasilkom UI Terverifikasi SSO">
-            <span>Fasilkom UI &#10003;</span>
+          <span class="status-badge status-success !px-2 !py-0.5 !text-[10px]" title="{{ t.badge_fasilkom_title }}">
+            <span>{{ t.badge_fasilkom }} &#10003;</span>
           </span>
         {% endif %}
       </span>
       <span>&middot;</span>
       <span class="font-mono-code">{{ resource.created_at|date:"d M Y" }}</span>
+      <span>&middot;</span>
+      <span class="font-mono-code">{{ resource.download_count }} {{ t.downloads_unit }}</span>
       {% if resource.tags %}
         <span>&middot;</span>
         <div class="inline-flex flex-wrap gap-1.5" data-raw-tags="{{ resource.tags }}" data-clickable-tags="true">
@@ -99,7 +119,7 @@
       <div class="p-3.5 rounded-2xl border text-xs font-semibold flex items-start gap-2.5"
         style="background-color: var(--amber-soft); border-color: var(--amber-border); color: var(--text-primary);">
         <span class="mt-1 w-2 h-2 rounded-full flex-shrink-0" style="background-color: #F97316;"></span>
-        <span>PDF ini terdeteksi sebagai hasil pindaian gambar (scan) sehingga pencarian teks isi dokumen mungkin terbatas.</span>
+        <span>{{ t.scanned_pdf_warning }}</span>
       </div>
     {% endif %}
   </div>
@@ -112,9 +132,9 @@
       <div class="px-5 py-3.5 border-b flex flex-wrap items-center justify-between gap-2"
         style="background-color: var(--bg-elevated); border-color: var(--border-main);">
         <div class="flex items-center gap-2 font-mono-code text-xs font-semibold">
-          <span>Pratinjau PDF Terproteksi</span>
+          <span>{{ t.protected_pdf_preview }}</span>
           {% if resource.extracted_pages %}
-            <span style="color: var(--text-muted);">&middot; {{ resource.extracted_pages|length }} halaman teks</span>
+            <span style="color: var(--text-muted);">&middot; {{ resource.extracted_pages|length }} {{ t.text_pages_unit }}</span>
           {% endif %}
         </div>
 
@@ -122,13 +142,13 @@
           {% if request.GET.page %}
             <button type="button" onclick="jumpToPdfPage('{{ request.GET.page|escapejs }}')"
               class="btn-tactile btn-amber btn-pill px-3.5 py-1 text-xs font-mono-code">
-              Lompat ke Hal. {{ request.GET.page }}
+              {{ t.jump_to_page }} {{ request.GET.page }}
             </button>
           {% endif %}
           <a href="{% url 'resource_pdf_preview' resource.pk %}{% if request.GET.page %}#page={{ request.GET.page|urlencode }}{% endif %}"
             target="_blank" rel="noopener"
             class="btn-tactile btn-pill px-3.5 py-1 text-xs font-mono-code">
-            Buka Tab Baru &nearr;
+            {{ t.open_new_tab }} &nearr;
           </a>
         </div>
       </div>
@@ -137,7 +157,7 @@
         <iframe id="pdfViewerFrame"
           src="{% url 'resource_pdf_preview' resource.pk %}{% if request.GET.page %}#page={{ request.GET.page|urlencode }}{% endif %}"
           width="100%" height="640"
-          title="Pratinjau {{ resource.title }}"
+          title="{{ t.preview_iframe_title }} {{ resource.title }}"
           class="w-full rounded-xl border"
           style="border-color: var(--border-main); background-color: var(--pdf-paper);">
         </iframe>
@@ -150,8 +170,8 @@
       <!-- Curriculum Relevance Voting Card -->
       <div class="edu-card edu-card-interactive rounded-2xl p-5 sm:p-6 space-y-3.5 anim-enter" style="--stagger: 3;">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold uppercase tracking-wide" style="color: var(--text-muted);">Masih sesuai silabus?</span>
-          <span class="font-mono-code text-xs font-extrabold" style="color: var(--mint);">{{ relevance_pct }}% Relevan</span>
+          <span class="text-xs font-extrabold uppercase tracking-wide" style="color: var(--text-muted);">{{ t.still_fits_syllabus }}</span>
+          <span class="font-mono-code text-xs font-extrabold" style="color: var(--mint);">{{ relevance_pct }}% {{ t.relevant_label }}</span>
         </div>
 
         <div class="progress-track">
@@ -164,26 +184,26 @@
             {% csrf_token %}
             <button type="submit" name="quick_vote" value="relevant"
               class="btn-tactile btn-pill py-2 px-2 text-xs {% if user_review and user_review.is_still_relevant %}btn-mint{% endif %}">
-              Relevan ({{ relevant_count }})
+              {{ t.relevant_label }} ({{ relevant_count }})
             </button>
             <button type="submit" name="quick_vote" value="outdated"
               class="btn-tactile btn-pill py-2 px-2 text-xs {% if user_review and not user_review.is_still_relevant %}btn-coral{% endif %}">
-              Perlu Update ({{ outdated_count }})
+              {{ t.needs_update_short }} ({{ outdated_count }})
             </button>
           </form>
         {% else %}
           <div class="space-y-2 pt-1">
             <div class="grid grid-cols-2 gap-2.5">
               <button type="button" disabled class="btn-tactile btn-pill py-2 px-2 text-xs">
-                Relevan ({{ relevant_count }})
+                {{ t.relevant_label }} ({{ relevant_count }})
               </button>
               <button type="button" disabled class="btn-tactile btn-pill py-2 px-2 text-xs">
-                Perlu Update ({{ outdated_count }})
+                {{ t.needs_update_short }} ({{ outdated_count }})
               </button>
             </div>
             <p class="text-[11px] font-semibold text-center leading-snug" style="color: var(--text-muted);">
-              Vote relevansi khusus sivitas Fasilkom UI &middot;
-              <a href="{% url 'sso_login' %}?next={{ request.get_full_path|urlencode:"" }}" class="underline font-bold" style="color: var(--sky);">Verifikasi SSO UI</a>
+              {{ t.vote_sso_only_note }} &middot;
+              <a href="{% url 'sso_login' %}?next={{ request.get_full_path|urlencode:"" }}" class="underline font-bold" style="color: var(--sky);">{{ t.verify_sso_link }}</a>
             </p>
           </div>
         {% endif %}
@@ -199,17 +219,17 @@
           {% if not is_sso_verified %}
             <span class="status-badge status-info">
               <span class="status-dot"></span>
-              <span>Mode Viewer</span>
+              <span>{{ t.viewer_mode_badge }}</span>
             </span>
           {% elif user_review %}
             <span class="status-badge status-success">
               <span class="status-dot"></span>
-              <span>Sudah Dinilai</span>
+              <span>{{ t.already_rated }}</span>
             </span>
           {% else %}
             <span class="status-badge status-pending">
               <span class="status-dot"></span>
-              <span>Menunggu Ulasanmu</span>
+              <span>{{ t.awaiting_your_review }}</span>
             </span>
           {% endif %}
         </div>
@@ -226,13 +246,13 @@
 
             <div class="flex items-center justify-between">
               <label for="{{ form.rating.id_for_label }}" class="text-xs font-extrabold uppercase tracking-wide" style="color: var(--text-muted);">
-                Beri Rating ({{ total_reviews }} ulasan)
+                {{ t.give_rating_label }} ({{ total_reviews }} {{ t.reviews_unit }})
               </label>
               <div id="starPickerBar" class="hidden items-center gap-1">
                 {% for s in "12345" %}
                   <button type="button" data-star-btn="{{ s }}" onclick="selectStarRating('{{ s }}')"
                     class="text-xl leading-none focus:outline-none transition-transform hover:scale-125"
-                    aria-label="Beri {{ s }} bintang">&#9733;</button>
+                    aria-label="{{ t.star_aria_prefix }} {{ s }} {{ t.star_aria_suffix }}">&#9733;</button>
                 {% endfor %}
               </div>
             </div>
@@ -245,7 +265,7 @@
             <label for="{{ form.is_still_relevant.id_for_label }}"
               class="flex items-center justify-between gap-2.5 p-3 rounded-xl border cursor-pointer text-xs font-semibold"
               style="background-color: var(--bg-input); border-color: var(--border-main);">
-              <span>Materi masih sesuai silabus saat ini</span>
+              <span>{{ t.checkbox_syllabus_label }}</span>
               {{ form.is_still_relevant }}
             </label>
             {{ form.is_still_relevant.errors }}
@@ -256,7 +276,7 @@
             </div>
 
             <button type="submit" class="btn-tactile btn-sky btn-pill w-full py-2.5 text-xs">
-              Kirim Ulasan
+              {{ t.submit_review_btn }}
             </button>
           </form>
         {% else %}
@@ -264,15 +284,15 @@
             style="background-color: var(--bg-elevated); border-color: var(--border-main);">
             <div class="flex items-start gap-2.5 text-xs font-medium leading-relaxed" style="color: var(--text-muted);">
               <span class="mt-0.5 flex-shrink-0" style="color: var(--amber);">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
               </span>
               <span>
-                Kamu sedang membaca dalam <strong style="color: var(--text-primary);">Mode Viewer</strong> ({{ total_reviews }} ulasan tersedia). Verifikasi akun sivitas Fasilkom UI untuk mengunduh PDF dan mengirim rating/ulasan.
+                {{ t.viewer_review_lock_prefix }} <strong style="color: var(--text-primary);">{{ t.viewer_mode_badge }}</strong> ({{ total_reviews }} {{ t.viewer_review_lock_mid }}
               </span>
             </div>
             <a href="{% url 'sso_login' %}?next={{ request.get_full_path|urlencode:"" }}"
               class="btn-tactile btn-sso-ui btn-pill w-full py-2.5 px-4 text-xs">
-              <span>Masuk dengan SSO UI untuk akses penuh</span>
+              <span>{{ t.sso_full_access_cta }}</span>
             </a>
           </div>
         {% endif %}
@@ -286,8 +306,8 @@
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="text-xs font-bold">{{ rev.user.get_full_name|default:rev.user.username }}</span>
                   {% if rev.user.is_sso_member %}
-                    <span class="status-badge status-success !px-2 !py-0.5 !text-[10px]" title="Sivitas Fasilkom UI Terverifikasi SSO">
-                      <span>Fasilkom UI &#10003;</span>
+                    <span class="status-badge status-success !px-2 !py-0.5 !text-[10px]" title="{{ t.badge_fasilkom_title }}">
+                      <span>{{ t.badge_fasilkom }} &#10003;</span>
                     </span>
                   {% endif %}
                 </div>
@@ -300,12 +320,12 @@
                 {% if rev.is_still_relevant %}
                   <span class="status-badge status-success !px-2 !py-0.5 !text-[10px]">
                     <span class="status-dot"></span>
-                    <span>Relevan</span>
+                    <span>{{ t.relevant_label }}</span>
                   </span>
                 {% else %}
                   <span class="status-badge status-late !px-2 !py-0.5 !text-[10px]">
                     <span class="status-dot"></span>
-                    <span>Perlu Update</span>
+                    <span>{{ t.needs_update_short }}</span>
                   </span>
                 {% endif %}
                 <span class="font-mono-code text-[10px]" style="color: var(--text-muted);">
@@ -319,7 +339,7 @@
             </div>
           {% empty %}
             <p class="text-xs text-center py-3 font-medium" style="color: var(--text-muted);">
-              Belum ada ulasan untuk materi ini.
+              {{ t.no_reviews_yet }}
             </p>
           {% endfor %}
         </div>

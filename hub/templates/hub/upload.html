@@ -1,42 +1,42 @@
 {% extends "hub/base.html" %}
-{% block title %}Kumpulkan Tugas &amp; Materi PDF — TemanPacil{% endblock %}
+{% block title %}{{ t.upload_page_title }}{% endblock %}
 
 {% block content %}
 <div class="max-w-3xl mx-auto space-y-6">
 
-  <!-- Header & Youthful Intro -->
+  <!-- Header -->
   <div class="space-y-2 anim-enter" style="--stagger: 0;">
     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold border"
       style="background: linear-gradient(135deg, var(--sky-soft), var(--purple-soft)); border-color: var(--border-main); color: var(--purple);">
       <span class="w-2 h-2 rounded-full" style="background-color: var(--purple);"></span>
-      <span>Formulir Pengumpulan Tugas &amp; Materi PDF</span>
+      <span>{{ t.upload_pill }}</span>
     </div>
     <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
-      Kumpulkan <span class="brand-gradient-text">Tugas &amp; Catatan Terbaikmu</span>
+      {{ t.upload_heading_prefix }} <span class="brand-gradient-text">{{ t.upload_heading_highlight }}</span>
     </h1>
     <p class="text-sm font-medium leading-relaxed" style="color: var(--text-muted);">
-      Sistem otomatis mengekstrak teks per halaman via <span class="font-mono-code">pdfplumber</span> dan memeriksa kemiripan <span class="font-mono-code">TF-IDF</span> sebelum dipublikasikan ke katalog TemanPacil.
+      {{ t.upload_desc }}
     </p>
   </div>
 
-  <!-- Interactive Submission Progress Card -->
+  <!-- Submission Progress Card -->
   <div class="edu-card rounded-2xl p-4 sm:p-5 space-y-3 anim-enter" style="--stagger: 1;">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <span class="text-xs font-extrabold uppercase tracking-wide" style="color: var(--text-muted);">Status Pengumpulan:</span>
+        <span class="text-xs font-extrabold uppercase tracking-wide" style="color: var(--text-muted);">{{ t.upload_status_label }}</span>
         <span id="uploadStatusBadge" class="status-badge status-pending">
           <span class="status-dot"></span>
-          <span id="uploadStatusText">Menunggu File &amp; Data</span>
+          <span id="uploadStatusText">{{ t.upload_status_waiting }}</span>
         </span>
       </div>
-      <span id="uploadProgressPct" class="font-mono-code text-xs font-bold" style="color: var(--sky);">0% Lengkap</span>
+      <span id="uploadProgressPct" class="font-mono-code text-xs font-bold" style="color: var(--sky);">0% {{ t.upload_complete_suffix }}</span>
     </div>
     <div class="progress-track">
       <div id="uploadProgressFill" class="progress-fill progress-fill-amber" style="width: 10%;"></div>
     </div>
   </div>
 
-  <!-- Clean White Rounded-2xl Interactive Submission Form Card -->
+  <!-- Submission Form Card -->
   <form id="uploadSubmissionForm" method="post" enctype="multipart/form-data"
     class="edu-card edu-card-interactive rounded-2xl p-6 sm:p-8 space-y-6 anim-enter" style="--stagger: 2;">
     {% csrf_token %}
@@ -48,7 +48,7 @@
       </div>
     {% endif %}
 
-    <!-- Interactive PDF Dropzone -->
+    <!-- PDF Dropzone -->
     <div>
       <div id="pdfDropzone"
         class="relative p-7 rounded-2xl border-2 border-dashed text-center space-y-3 transition-all duration-200"
@@ -59,13 +59,13 @@
         <div class="pointer-events-none space-y-2">
           <div class="w-12 h-12 mx-auto rounded-2xl flex items-center justify-center shadow-sm"
             style="background: linear-gradient(135deg, var(--sky-soft), var(--teal-soft)); color: var(--sky);">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           </div>
           <div id="pickedFileLabel" class="font-bold text-sm sm:text-base">
-            Klik atau tarik &amp; lepas file .PDF di sini
+            {{ t.upload_dropzone_label }}
           </div>
           <p id="pickedFileMeta" class="font-mono-code text-xs" style="color: var(--text-muted);">
-            Format .pdf &middot; Ekstraksi halaman otomatis &amp; cek duplikat TF-IDF
+            {{ t.upload_dropzone_meta }}
           </p>
         </div>
       </div>
@@ -76,7 +76,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div class="sm:col-span-2">
         <label for="{{ form.title.id_for_label }}" class="block text-xs font-extrabold uppercase tracking-wide mb-1.5" style="color: var(--text-muted);">
-          Judul Tugas / Dokumen
+          {{ t.field_title }}
         </label>
         {{ form.title }}
         {{ form.title.errors }}
@@ -84,7 +84,7 @@
 
       <div>
         <label for="{{ form.course_name.id_for_label }}" class="block text-xs font-extrabold uppercase tracking-wide mb-1.5" style="color: var(--text-muted);">
-          Mata Kuliah
+          {{ t.field_course }}
         </label>
         {{ form.course_name }}
         {{ form.course_name.errors }}
@@ -92,7 +92,7 @@
 
       <div>
         <label for="{{ form.prodi.id_for_label }}" class="block text-xs font-extrabold uppercase tracking-wide mb-1.5" style="color: var(--text-muted);">
-          Program Studi
+          {{ t.field_prodi }}
         </label>
         {{ form.prodi }}
         {{ form.prodi.errors }}
@@ -100,7 +100,7 @@
 
       <div>
         <label for="{{ form.semester.id_for_label }}" class="block text-xs font-extrabold uppercase tracking-wide mb-1.5" style="color: var(--text-muted);">
-          Semester <span class="font-mono-code font-normal">(1–8)</span>
+          {{ t.field_semester }} <span class="font-mono-code font-normal">(1–8)</span>
         </label>
         {{ form.semester }}
         {{ form.semester.errors }}
@@ -108,7 +108,7 @@
 
       <div>
         <label for="{{ form.doc_type.id_for_label }}" class="block text-xs font-extrabold uppercase tracking-wide mb-1.5" style="color: var(--text-muted);">
-          Jenis Dokumen
+          {{ t.field_doc_type }}
         </label>
         {{ form.doc_type }}
         {{ form.doc_type.errors }}
@@ -116,7 +116,7 @@
 
       <div>
         <label for="{{ form.curriculum_year.id_for_label }}" class="block text-xs font-extrabold uppercase tracking-wide mb-1.5" style="color: var(--text-muted);">
-          Tahun Kurikulum
+          {{ t.field_curriculum }}
         </label>
         {{ form.curriculum_year }}
         {{ form.curriculum_year.errors }}
@@ -124,7 +124,7 @@
 
       <div>
         <label for="{{ form.tags.id_for_label }}" class="block text-xs font-extrabold uppercase tracking-wide mb-1.5" style="color: var(--text-muted);">
-          Tags <span class="font-normal normal-case">(opsional — auto-tag TF-IDF)</span>
+          {{ t.field_tags }} <span class="font-normal normal-case">{{ t.field_tags_hint }}</span>
         </label>
         <div class="font-mono-code">
           {{ form.tags }}
@@ -134,25 +134,25 @@
 
       <div class="sm:col-span-2">
         <label for="{{ form.description.id_for_label }}" class="block text-xs font-extrabold uppercase tracking-wide mb-1.5" style="color: var(--text-muted);">
-          Ringkasan Singkat <span class="font-normal normal-case">(opsional)</span>
+          {{ t.field_description }} <span class="font-normal normal-case">{{ t.field_optional }}</span>
         </label>
         {{ form.description }}
         {{ form.description.errors }}
       </div>
     </div>
 
-    <!-- TF-IDF Duplicate Gatekeeper Reference Strip with Colorful Status Badges -->
+    <!-- TF-IDF Duplicate Gatekeeper Reference Strip -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
       <div class="p-3.5 rounded-2xl border space-y-1.5"
         style="background-color: var(--mint-soft); border-color: var(--mint-border);">
         <div class="flex items-center justify-between gap-2">
           <span class="status-badge status-success !px-2 !py-0.5">
             <span class="status-dot"></span>
-            <span>Unik</span>
+            <span>{{ t.gate_unique }}</span>
           </span>
           <span class="font-mono-code font-bold" style="color: var(--mint);">&lt; 50%</span>
         </div>
-        <p style="color: var(--text-muted);">Lolos &amp; buat auto-tag otomatis</p>
+        <p style="color: var(--text-muted);">{{ t.gate_unique_desc }}</p>
       </div>
 
       <div class="p-3.5 rounded-2xl border space-y-1.5"
@@ -160,11 +160,11 @@
         <div class="flex items-center justify-between gap-2">
           <span class="status-badge status-pending !px-2 !py-0.5">
             <span class="status-dot"></span>
-            <span>Mirip Sebagian</span>
+            <span>{{ t.gate_similar }}</span>
           </span>
           <span class="font-mono-code font-bold" style="color: var(--amber);">50–79%</span>
         </div>
-        <p style="color: var(--text-muted);">Disimpan dengan catatan kemiripan</p>
+        <p style="color: var(--text-muted);">{{ t.gate_similar_desc }}</p>
       </div>
 
       <div class="p-3.5 rounded-2xl border space-y-1.5"
@@ -172,19 +172,19 @@
         <div class="flex items-center justify-between gap-2">
           <span class="status-badge status-late !px-2 !py-0.5">
             <span class="status-dot"></span>
-            <span>Duplikat</span>
+            <span>{{ t.gate_duplicate }}</span>
           </span>
           <span class="font-mono-code font-bold" style="color: var(--coral);">&ge; 80%</span>
         </div>
-        <p style="color: var(--text-muted);">Ditolak otomatis agar katalog bersih</p>
+        <p style="color: var(--text-muted);">{{ t.gate_duplicate_desc }}</p>
       </div>
     </div>
 
     <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
-      <a href="{% url 'index' %}" class="btn-tactile btn-pill px-5 py-2.5 text-sm">Batal</a>
+      <a href="{% url 'index' %}" class="btn-tactile btn-pill px-5 py-2.5 text-sm">{{ t.btn_cancel }}</a>
       <button id="submitAssignmentBtn" type="submit" class="btn-tactile btn-sky btn-pill px-6 py-2.5 text-sm">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7z"/></svg>
-        <span>Kumpulkan Tugas</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7z"/></svg>
+        <span>{{ t.btn_submit_upload }}</span>
       </button>
     </div>
   </form>
@@ -209,6 +209,14 @@
     const progressFill = document.getElementById('uploadProgressFill');
     const submitBtn = document.getElementById('submitAssignmentBtn');
 
+    const txtComplete = "{{ t.upload_complete_suffix|escapejs }}";
+    const txtReady = "{{ t.upload_status_ready|escapejs }}";
+    const txtWaiting = "{{ t.upload_status_waiting|escapejs }}";
+    const txtDropLabel = "{{ t.upload_dropzone_label|escapejs }}";
+    const txtDropMeta = "{{ t.upload_dropzone_meta|escapejs }}";
+    const txtFileReady = "{{ t.upload_file_ready_meta|escapejs }}";
+    const txtSubmitting = "{{ t.btn_submitting|escapejs }}";
+
     function updateProgress() {
       let score = 0;
       if (fileInput && fileInput.files && fileInput.files[0]) score += 40;
@@ -216,7 +224,7 @@
       if (courseInput && courseInput.value.trim()) score += 20;
       if (semesterInput && semesterInput.value.trim()) score += 15;
 
-      if (progressPct) progressPct.textContent = score + '% Lengkap';
+      if (progressPct) progressPct.textContent = score + '% ' + txtComplete;
       if (progressFill) {
         progressFill.style.width = Math.max(10, score) + '%';
         if (score >= 100) {
@@ -228,10 +236,10 @@
       if (statusBadge && statusText) {
         if (score >= 100) {
           statusBadge.className = 'status-badge status-success';
-          statusText.textContent = 'Siap Dikumpulkan';
+          statusText.textContent = txtReady;
         } else {
           statusBadge.className = 'status-badge status-pending';
-          statusText.textContent = 'Menunggu File & Data';
+          statusText.textContent = txtWaiting;
         }
       }
     }
@@ -243,13 +251,13 @@
           const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
           label.textContent = file.name;
           label.style.color = 'var(--mint)';
-          meta.textContent = sizeMb + ' MB · Siap diekstrak & diperiksa TF-IDF';
+          meta.textContent = sizeMb + ' MB · ' + txtFileReady;
           dropzone.style.borderColor = '#10B981';
           dropzone.style.backgroundColor = 'var(--mint-soft)';
         } else {
-          label.textContent = 'Klik atau tarik & lepas file .PDF di sini';
+          label.textContent = txtDropLabel;
           label.style.color = '';
-          meta.textContent = 'Format .pdf · Ekstraksi halaman otomatis & cek duplikat TF-IDF';
+          meta.textContent = txtDropMeta;
           dropzone.style.borderColor = 'var(--border-strong)';
           dropzone.style.backgroundColor = 'var(--bg-input)';
         }
@@ -278,7 +286,7 @@
       form.addEventListener('submit', () => {
         if (form.checkValidity()) {
           submitBtn.disabled = true;
-          submitBtn.innerHTML = '<span>Mengumpulkan &amp; Memeriksa PDF...</span>';
+          submitBtn.innerHTML = '<span>' + txtSubmitting + '</span>';
         }
       });
     }

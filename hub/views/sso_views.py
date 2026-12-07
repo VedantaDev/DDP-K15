@@ -10,6 +10,7 @@ from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from ..models import User, UserProfile
+from ..translations import get_lang, tr
 
 CAS_NS = {"cas": "http://www.yale.edu/tp/cas"}
 
@@ -170,10 +171,7 @@ def sso_callback_view(request):
     """
     ticket = (request.GET.get("ticket") or "").strip()
     if not ticket:
-        messages.error(
-            request,
-            "Tiket autentikasi SSO UI tidak ditemukan. Silakan coba masuk kembali.",
-        )
+        messages.error(request, tr(request, "msg_sso_no_ticket"))
         return redirect("login")
 
     service_url = request.build_absolute_uri(reverse("sso_callback"))
@@ -208,27 +206,22 @@ def sso_callback_view(request):
         resp.raise_for_status()
         xml_text = resp.text
     except requests.RequestException:
-        messages.error(
-            request,
-            "Gagal terhubung ke layanan verifikasi SSO UI. Silakan coba lagi atau masuk dengan Google sebagai Viewer.",
-        )
+        messages.error(request, tr(request, "msg_sso_network_err"))
         return redirect("login")
 
     cas_data = parse_cas_xml_response(xml_text)
     if cas_data is None:
-        messages.error(
-            request,
-            "Validasi tiket SSO UI gagal atau sudah kedaluwarsa. Silakan coba masuk kembali.",
-        )
+        messages.error(request, tr(request, "msg_sso_invalid_ticket"))
         return redirect("login")
 
     kd_org = cas_data.get("kd_org", "").strip()
     if getattr(settings, "SSO_FASILKOM_ONLY", True):
         if not kd_org.endswith("12.01"):
-            messages.warning(request, NON_FASILKOM_SSO_MESSAGE)
+            messages.warning(request, tr(request, "msg_sso_non_fasilkom"))
             return redirect("login")
 
-    # Ambil sso_next_url sebelum login() dipanggil karena pergantian user akan me-flush session lama
+    # Ambil sso_next_url & preferensi bahasa sebelum login() dipanggil karena pergantian user me-flush session lama
+    saved_lang = get_lang(request)
     raw_next_url = request.session.pop("sso_next_url", "/") or "/"
     if not url_has_allowed_host_and_scheme(
         raw_next_url,
@@ -239,10 +232,8 @@ def sso_callback_view(request):
 
     user = _upsert_sso_user_and_profile(cas_data)
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+    request.session["lang"] = saved_lang
 
     display_name = user.first_name or cas_data["username"]
-    messages.success(
-        request,
-        f"Selamat datang, {display_name}! Akun SSO Fasilkom UI terverifikasi dengan akses penuh.",
-    )
+    messages.success(request, tr(request, "msg_sso_welcome", name=display_name))
     return redirect(raw_next_url)

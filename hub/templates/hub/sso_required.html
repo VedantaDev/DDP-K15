@@ -1,5 +1,5 @@
 {% extends "hub/base.html" %}
-{% block title %}Akses Khusus Sivitas Fasilkom UI — TemanPacil{% endblock %}
+{% block title %}{{ t.sso_gate_page_title }}{% endblock %}
 
 {% block content %}
 <div class="min-h-[60vh] flex items-center justify-center py-4">
@@ -14,27 +14,27 @@
       <div class="flex justify-center">
         <span class="status-badge status-pending">
           <span class="status-dot"></span>
-          <span>Mode Viewer Aktif</span>
+          <span>{{ t.sso_gate_badge }}</span>
         </span>
       </div>
       <h1 class="text-xl sm:text-2xl font-extrabold">
-        Fitur Khusus <span class="brand-gradient-text">Sivitas Fasilkom UI</span>
+        {{ t.sso_gate_heading_prefix }} <span class="brand-gradient-text">{{ t.sso_gate_heading_highlight }}</span>
       </h1>
       <p class="text-sm font-medium leading-relaxed" style="color: var(--text-muted);">
-        Akun Google kamu tetap bebas membaca pratinjau PDF &amp; ulasan materi. Untuk <strong>mengunduh PDF</strong>, <strong>mengunggah materi</strong>, serta <strong>memberi rating &amp; vote relevansi</strong>, silakan verifikasi dengan SSO UI Fasilkom.
+        {{ t.sso_gate_desc }}
       </p>
     </div>
 
     <div class="space-y-2.5 pt-1">
       <a href="{{ sso_login_url }}" class="btn-tactile btn-sso-ui btn-pill w-full py-3.5 px-5 text-sm font-extrabold">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
           <path d="m9 12 2 2 4-4"/>
         </svg>
-        <span>Masuk dengan SSO UI untuk akses penuh</span>
+        <span>{{ t.sso_full_access_cta }}</span>
       </a>
       <a href="{% url 'index' %}" class="btn-tactile btn-pill w-full py-2.5 px-5 text-xs">
-        &larr; Kembali ke Katalog Materi
+        &larr; {{ t.sso_gate_back_btn }}
       </a>
     </div>
   </div>

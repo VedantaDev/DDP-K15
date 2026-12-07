@@ -67,6 +67,7 @@ class Resource(models.Model):
     extracted_pages = models.JSONField(default=list, blank=True)
     full_text = models.TextField(blank=True)
     is_scanned_pdf = models.BooleanField(default=False)
+    download_count = models.PositiveIntegerField(default=0)
 
     uploader = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name="uploaded_resources"
@@ -75,6 +76,28 @@ class Resource(models.Model):
 
     def __str__(self):
         return f"[{self.course_name}] {self.title}"
+
+
+class Bookmark(models.Model):
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="bookmarks"
+    )
+    resource = models.ForeignKey(
+        Resource, on_delete=models.CASCADE, related_name="bookmarked_by"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "resource"],
+                name="unique_user_resource_bookmark",
+            )
+        ]
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.user.username} -> {self.resource.title}"
 
 
 class Review(models.Model):

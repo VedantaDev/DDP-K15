@@ -8,6 +8,8 @@ from django.http import JsonResponse
 from django.shortcuts import render
 from django.urls import reverse
 
+from .translations import tr
+
 SSO_VERIFIED_REQUIRED_MESSAGE = (
     "Fitur ini khusus sivitas Fasilkom UI terverifikasi. "
     "Masuk dengan SSO UI untuk akses penuh."
@@ -61,16 +63,17 @@ def sso_verified_required(view_func):
         )
         sso_url = f"{reverse('sso_login')}?next={quote(next_target, safe='')}"
 
+        msg_text = tr(request, "msg_sso_required")
         if _wants_json_response(request):
             return JsonResponse(
                 {
-                    "detail": SSO_VERIFIED_REQUIRED_MESSAGE,
+                    "detail": msg_text,
                     "sso_login_url": sso_url,
                 },
                 status=403,
             )
 
-        messages.warning(request, SSO_VERIFIED_REQUIRED_MESSAGE)
+        messages.warning(request, msg_text)
         return render(
             request,
             "hub/sso_required.html",

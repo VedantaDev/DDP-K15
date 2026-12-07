@@ -8,7 +8,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from .forms import ResourceUploadForm
-from .models import Resource, Review, User, UserProfile
+from .models import Bookmark, Resource, Review, User, UserProfile
 
 
 class ProdiChoicesTests(TestCase):
@@ -552,4 +552,338 @@ class SSOUIAndThreeTierRBACTests(TestCase):
         self.assertContains(resp, "Continue with Google")
         self.assertContains(resp, "/accounts/sso/login/?next=%2Fupload%2F")
         self.assertContains(resp, "/accounts/google/login/")
+
+
+class BilingualBookmarksProfileAndLeaderboardTests(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._temp_media = tempfile.mkdtemp()
+        cls._override = override_settings(MEDIA_ROOT=cls._temp_media)
+        cls._override.enable()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._override.disable()
+        shutil.rmtree(cls._temp_media, ignore_errors=True)
+        super().tearDownClass()
+
+    def setUp(self):
+        self.sso_top = User.objects.create_user(
+            username="sso_nadia",
+            email="nadia@ui.ac.id",
+            first_name="Nadia",
+            last_name="Putri",
+            password="password123",
+            is_verified=True,
+        )
+        UserProfile.objects.create(
+            user=self.sso_top,
+            is_sso_verified=True,
+            sso_username="nadia",
+            full_name="Nadia Putri",
+            npm="2306100001",
+            kd_org="01.00.12.01",
+        )
+
+        self.sso_second = User.objects.create_user(
+            username="sso_fajar",
+            email="fajar@ui.ac.id",
+            first_name="Fajar",
+            last_name="Pratama",
+            password="password123",
+            is_verified=True,
+        )
+        UserProfile.objects.create(
+            user=self.sso_second,
+            is_sso_verified=True,
+            sso_username="fajar",
+            full_name="Fajar Pratama",
+            npm="2306100002",
+            kd_org="02.00.12.01",
+        )
+
+        self.sso_no_upload = User.objects.create_user(
+            username="sso_silent",
+            email="silent@ui.ac.id",
+            first_name="Dina",
+            last_name="Pasif",
+            password="password123",
+            is_verified=True,
+        )
+        UserProfile.objects.create(
+            user=self.sso_no_upload,
+            is_sso_verified=True,
+            sso_username="silent",
+            full_name="Dina Pasif",
+            npm="2306100003",
+            kd_org="01.00.12.01",
+        )
+
+        self.viewer_user = User.objects.create_user(
+            username="viewer_user",
+            email="viewer_user@gmail.com",
+            first_name="Kevin",
+            last_name="Viewer",
+            password="password123",
+            is_verified=True,
+        )
+
+        self.res_1 = Resource.objects.create(
+            title="Rangkuman Aljabar Linier",
+            course_name="Aljabar Linier",
+            prodi="ILKOM",
+            semester=2,
+            doc_type="RANGKUMAN",
+            file=SimpleUploadedFile(
+                "alin1.pdf", _make_minimal_pdf_bytes(), content_type="application/pdf"
+            ),
+            uploader=self.sso_top,
+        )
+        self.res_2 = Resource.objects.create(
+            title="Latihan UAS Basis Data",
+            course_name="Basis Data",
+            prodi="SI",
+            semester=4,
+            doc_type="UJIAN",
+            file=SimpleUploadedFile(
+                "basdat.pdf", _make_minimal_pdf_bytes(), content_type="application/pdf"
+            ),
+            uploader=self.sso_top,
+        )
+        self.res_second = Resource.objects.create(
+            title="Catatan Jaringan Komputer",
+            course_name="Jarkom",
+            prodi="ILKOM",
+            semester=4,
+            doc_type="CATATAN",
+            file=SimpleUploadedFile(
+                "jarkom.pdf", _make_minimal_pdf_bytes(), content_type="application/pdf"
+            ),
+            uploader=self.sso_second,
+        )
+
+        # Unverified viewer even if owning a legacy resource must not appear on SSO leaderboard
+        Resource.objects.create(
+            title="Catatan Lama Non-SSO",
+            course_name="Kalkulus 1",
+            prodi="UMUM",
+            semester=1,
+            doc_type="CATATAN",
+            file=SimpleUploadedFile(
+                "kalkulus.pdf", _make_minimal_pdf_bytes(), content_type="application/pdf"
+            ),
+            uploader=self.viewer_user,
+        )
+
+    def test_language_switcher_persists_session_and_renders_en_and_id_ui(self):
+        # Switch to English with safe HTTP_REFERER
+        en_switch = self.client.get(
+            reverse("set_language", kwargs={"lang": "en"}),
+            HTTP_HOST="testserver",
+            HTTP_REFERER="http://testserver/?prodi=AI",
+        )
+        self.assertRedirects(en_switch, "http://testserver/?prodi=AI")
+        self.assertEqual(self.client.session.get("lang"), "en")
+
+        index_en = self.client.get(reverse("index"))
+        self.assertEqual(index_en.status_code, 200)
+        self.assertContains(index_en, 'lang="en"')
+        self.assertContains(index_en, "Explore Materials")
+        self.assertContains(index_en, "Top Contributors")
+        self.assertContains(index_en, "Artificial Intelligence (AI)")
+
+        login_en = self.client.get(reverse("login"))
+        self.assertContains(login_en, "Sign in with SSO UI")
+
+        # External referer must safely fall back to '/'
+        id_switch = self.client.get(
+            reverse("set_language", kwargs={"lang": "id"}),
+            HTTP_REFERER="https://evil.example.com/phish",
+        )
+        self.assertRedirects(id_switch, "/")
+        self.assertEqual(self.client.session.get("lang"), "id")
+
+        index_id = self.client.get(reverse("index"))
+        self.assertContains(index_id, 'lang="id"')
+        self.assertContains(index_id, "Jelajahi Materi")
+        self.assertContains(index_id, "Top Kontributor")
+
+    def test_bookmark_toggle_works_for_viewer_and_sso_and_redirects_guest(self):
+        bookmark_url = reverse("toggle_bookmark", kwargs={"pk": self.res_1.pk})
+
+        # Guest -> redirected to login
+        guest_resp = self.client.post(bookmark_url)
+        self.assertEqual(guest_resp.status_code, 302)
+        self.assertIn(reverse("login"), guest_resp["Location"])
+
+        # Google Viewer -> add & remove via AJAX
+        self.client.force_login(
+            self.viewer_user,
+            backend="django.contrib.auth.backends.ModelBackend",
+        )
+        add_ajax = self.client.post(
+            bookmark_url, HTTP_X_REQUESTED_WITH="XMLHttpRequest"
+        )
+        self.assertEqual(add_ajax.status_code, 200)
+        self.assertEqual(add_ajax.json()["bookmarked"], True)
+        self.assertEqual(add_ajax.json()["count"], 1)
+        self.assertTrue(
+            Bookmark.objects.filter(
+                user=self.viewer_user, resource=self.res_1
+            ).exists()
+        )
+
+        # SSO Verified -> also bookmarks the same resource (count becomes 2)
+        self.client.force_login(
+            self.sso_second,
+            backend="django.contrib.auth.backends.ModelBackend",
+        )
+        sso_add = self.client.post(
+            bookmark_url, HTTP_X_REQUESTED_WITH="XMLHttpRequest"
+        )
+        self.assertEqual(sso_add.status_code, 200)
+        self.assertEqual(sso_add.json()["bookmarked"], True)
+        self.assertEqual(sso_add.json()["count"], 2)
+
+        # Toggle again removes bookmark
+        sso_remove = self.client.post(
+            bookmark_url, HTTP_X_REQUESTED_WITH="XMLHttpRequest"
+        )
+        self.assertEqual(sso_remove.status_code, 200)
+        self.assertEqual(sso_remove.json()["bookmarked"], False)
+        self.assertEqual(sso_remove.json()["count"], 1)
+        self.assertFalse(
+            Bookmark.objects.filter(
+                user=self.sso_second, resource=self.res_1
+            ).exists()
+        )
+
+    def test_profile_displays_bookmarks_upload_stats_and_atomic_download_count(self):
+        # SSO user downloads res_1 twice -> download_count increments atomically to 2
+        self.client.force_login(
+            self.sso_second,
+            backend="django.contrib.auth.backends.ModelBackend",
+        )
+        for _ in range(2):
+            dl = self.client.get(
+                reverse("resource_pdf_download", kwargs={"pk": self.res_1.pk})
+            )
+            self.assertEqual(dl.status_code, 200)
+            dl.close()
+
+        self.res_1.refresh_from_db()
+        self.assertEqual(self.res_1.download_count, 2)
+
+        Review.objects.create(
+            resource=self.res_1,
+            user=self.sso_second,
+            rating=5,
+            comment="Rangkuman rapi",
+            is_still_relevant=True,
+        )
+        Review.objects.create(
+            resource=self.res_2,
+            user=self.sso_second,
+            rating=4,
+            comment="Soal lengkap",
+            is_still_relevant=True,
+        )
+
+        # Login as sso_top, bookmark res_second, inspect /profile/
+        self.client.force_login(
+            self.sso_top,
+            backend="django.contrib.auth.backends.ModelBackend",
+        )
+        Bookmark.objects.create(user=self.sso_top, resource=self.res_second)
+
+        profile_saved_resp = self.client.get(reverse("profile"))
+        self.assertEqual(profile_saved_resp.status_code, 200)
+        self.assertContains(profile_saved_resp, "Nadia Putri")
+        self.assertContains(profile_saved_resp, "2306100001")
+        self.assertContains(profile_saved_resp, self.res_second.title)
+        self.assertEqual(profile_saved_resp.context["saved_count"], 1)
+        self.assertEqual(profile_saved_resp.context["upload_count"], 2)
+        self.assertEqual(profile_saved_resp.context["total_downloads"], 2)
+        self.assertEqual(profile_saved_resp.context["overall_avg_rating"], 4.5)
+
+        profile_uploads_resp = self.client.get(
+            reverse("profile"), {"tab": "uploads"}
+        )
+        self.assertEqual(profile_uploads_resp.status_code, 200)
+        self.assertContains(profile_uploads_resp, self.res_1.title)
+        self.assertContains(profile_uploads_resp, "2 unduhan")
+
+        # Google Viewer visiting My Uploads tab sees friendly SSO prompt
+        self.client.force_login(
+            self.viewer_user,
+            backend="django.contrib.auth.backends.ModelBackend",
+        )
+        viewer_uploads_resp = self.client.get(
+            reverse("profile"), {"tab": "uploads"}
+        )
+        self.assertEqual(viewer_uploads_resp.status_code, 200)
+        self.assertContains(
+            viewer_uploads_resp, "Unggah materi khusus sivitas Fasilkom UI"
+        )
+
+    def test_top_contributors_leaderboard_filters_sso_only_and_sorts_accurately(self):
+        # Add tie-breaker contributor with 1 upload (same as sso_second) but higher rating & downloads
+        sso_third = User.objects.create_user(
+            username="sso_rizky",
+            email="rizky@ui.ac.id",
+            first_name="Rizky",
+            password="password123",
+            is_verified=True,
+        )
+        UserProfile.objects.create(
+            user=sso_third,
+            is_sso_verified=True,
+            sso_username="rizky",
+            full_name="Rizky Ramadhan",
+            npm="2306100009",
+            kd_org="01.00.12.01",
+        )
+        res_third = Resource.objects.create(
+            title="Latihan Graf Diskrit",
+            course_name="Matdis 2",
+            prodi="ILKOM",
+            semester=3,
+            doc_type="LATIHAN",
+            download_count=7,
+            file=SimpleUploadedFile(
+                "matdis.pdf", _make_minimal_pdf_bytes(), content_type="application/pdf"
+            ),
+            uploader=sso_third,
+        )
+        # Multiple reviews on res_third to ensure no SQL JOIN fan-out inflates upload_count or downloads
+        Review.objects.create(
+            resource=res_third, user=self.sso_top, rating=5, is_still_relevant=True
+        )
+        Review.objects.create(
+            resource=res_third, user=self.sso_second, rating=5, is_still_relevant=True
+        )
+        Review.objects.create(
+            resource=self.res_second,
+            user=self.sso_top,
+            rating=3,
+            is_still_relevant=True,
+        )
+
+        resp = self.client.get(reverse("index"))
+        self.assertEqual(resp.status_code, 200)
+        leaderboard = resp.context["top_contributors"]
+
+        # Only sso_top (2 uploads), sso_third (1 upload, avg 5.0, 7 downloads), sso_second (1 upload, avg 3.0)
+        # Excludes viewer_user (not SSO) and sso_no_upload (0 uploads)
+        self.assertEqual(
+            [u.username for u in leaderboard],
+            ["sso_nadia", "sso_rizky", "sso_fajar"],
+        )
+        self.assertEqual(leaderboard[1].upload_count, 1)
+        self.assertEqual(leaderboard[1].total_downloads, 7)
+        self.assertEqual(leaderboard[1].avg_rating_val, 5.0)
+        self.assertContains(resp, "Nadia Putri")
+        self.assertContains(resp, "Rizky Ramadhan")
+        self.assertNotContains(resp, "Dina Pasif")
 

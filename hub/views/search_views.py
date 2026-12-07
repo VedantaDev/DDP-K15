@@ -2,14 +2,15 @@ import os
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import Avg
+from django.db.models import Avg, F
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 
 from ..forms import ReviewForm
-from ..models import Resource, Review
+from ..models import Bookmark, Resource, Review
 from ..permissions import sso_verified_required
+from ..translations import tr
 
 
 def _open_resource_pdf_or_404(resource: Resource):
@@ -30,6 +31,12 @@ def _render_resource_detail(request, resource, reviews, user_review, form):
         round((relevant_count / total_reviews) * 100) if total_reviews > 0 else 100
     )
 
+    is_bookmarked = (
+        Bookmark.objects.filter(user=request.user, resource=resource).exists()
+        if request.user.is_authenticated
+        else False
+    )
+
     context = {
         "resource": resource,
         "reviews": reviews,
@@ -40,6 +47,8 @@ def _render_resource_detail(request, resource, reviews, user_review, form):
         "relevant_count": relevant_count,
         "outdated_count": outdated_count,
         "total_reviews": total_reviews,
+        "is_bookmarked": is_bookmarked,
+        "bookmark_count": resource.bookmarked_by.count(),
     }
     return render(request, "hub/detail.html", context)
 
@@ -60,9 +69,7 @@ def _handle_resource_feedback_post(request, resource, reviews, user_review):
         )
         messages.success(
             request,
-            "Vote relevansi silabus tercatat."
-            if is_rel
-            else "Masukan pembaruan silabus tercatat.",
+            tr(request, "msg_vote_relevant" if is_rel else "msg_vote_outdated"),
             extra_tags="celebrate review",
         )
         return redirect("resource_detail", pk=resource.pk)
@@ -80,7 +87,7 @@ def _handle_resource_feedback_post(request, resource, reviews, user_review):
         )
         messages.success(
             request,
-            "Ulasan dan status relevansi silabus berhasil disimpan.",
+            tr(request, "msg_review_saved"),
             extra_tags="celebrate review",
         )
         return redirect("resource_detail", pk=resource.pk)
@@ -125,6 +132,9 @@ def resource_pdf_download_view(request, pk):
     """Menyajikan unduhan PDF (attachment) khusus sivitas Fasilkom UI terverifikasi SSO UI."""
     resource = get_object_or_404(Resource, pk=pk)
     pdf_handle = _open_resource_pdf_or_404(resource)
+    Resource.objects.filter(pk=resource.pk).update(
+        download_count=F("download_count") + 1
+    )
     filename = os.path.basename(resource.file.name) or f"materi-{resource.pk}.pdf"
     return FileResponse(
         pdf_handle,
