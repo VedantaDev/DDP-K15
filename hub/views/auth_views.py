@@ -134,7 +134,8 @@ def upload_resource_view(request):
             resource.save()
             messages.success(
                 request,
-                "Materi berhasil diunggah dan diindeks ke katalog TemanPacil!",
+                "Yeay! Materi dan tugas berhasil dikumpulkan serta diindeks ke katalog TemanPacil!",
+                extra_tags="celebrate",
             )
             return redirect("resource_detail", pk=resource.pk)
     else:

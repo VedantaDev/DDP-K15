@@ -44,6 +44,7 @@ def resource_detail_view(request, pk):
                 "Vote relevansi silabus tercatat."
                 if is_rel
                 else "Masukan pembaruan silabus tercatat.",
+                extra_tags="celebrate review",
             )
             return redirect("resource_detail", pk=pk)
 
@@ -59,7 +60,9 @@ def resource_detail_view(request, pk):
                 },
             )
             messages.success(
-                request, "Ulasan dan status relevansi silabus berhasil disimpan."
+                request,
+                "Ulasan dan status relevansi silabus berhasil disimpan.",
+                extra_tags="celebrate review",
             )
             return redirect("resource_detail", pk=pk)
     else:

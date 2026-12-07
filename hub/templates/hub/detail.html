@@ -5,24 +5,50 @@
 <div class="space-y-6">
 
   <!-- Top Navigation & Protected Download Action -->
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <a href="{% url 'index' %}" class="btn-tactile px-3.5 py-1.5 text-xs">
+  <div class="flex flex-wrap items-center justify-between gap-3 anim-enter" style="--stagger: 0;">
+    <a href="{% url 'index' %}" class="btn-tactile btn-pill px-4 py-2 text-xs">
       &larr; Kembali ke Jelajahi
     </a>
-    <a href="{% url 'resource_pdf_download' resource.pk %}" class="btn-tactile btn-sky px-4 py-1.5 text-xs">
+    <a href="{% url 'resource_pdf_download' resource.pk %}" class="btn-tactile btn-sky btn-pill px-5 py-2 text-xs">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
       <span>Unduh PDF</span>
     </a>
   </div>
 
-  <!-- Document Header -->
-  <div class="space-y-2.5 doc-{{ resource.doc_type }}">
-    <div class="flex flex-wrap items-center gap-2">
-      <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold border"
+  <!-- Document Header Card -->
+  <div class="edu-card rounded-2xl p-6 sm:p-7 space-y-3 doc-{{ resource.doc_type }} anim-enter relative overflow-hidden" style="--stagger: 1;">
+    <div class="absolute top-0 left-0 right-0 h-1.5" style="background: var(--doc-grad, linear-gradient(90deg, #0EA5E9, #14B8A6));"></div>
+
+    <div class="flex flex-wrap items-center gap-2 pt-1">
+      <span class="px-3 py-1 rounded-full text-xs font-bold border"
         style="background-color: var(--doc-soft, var(--sky-soft)); border-color: var(--doc-accent, var(--sky)); color: var(--doc-accent, var(--sky));">
         {{ resource.get_doc_type_display }}
       </span>
-      <span class="font-mono-code text-xs px-2.5 py-0.5 rounded-md border"
+
+      <!-- Colorful Status Indicator -->
+      {% if total_reviews > 0 and relevance_pct < 50 %}
+        <span class="status-badge status-late">
+          <span class="status-dot"></span>
+          <span>Perlu Pembaruan</span>
+        </span>
+      {% elif user.is_authenticated and resource.uploader_id == user.id %}
+        <span class="status-badge status-success">
+          <span class="status-dot"></span>
+          <span>Sudah Dikumpulkan</span>
+        </span>
+      {% elif total_reviews > 0 %}
+        <span class="status-badge status-success">
+          <span class="status-dot"></span>
+          <span>Terverifikasi Relevan</span>
+        </span>
+      {% else %}
+        <span class="status-badge status-pending">
+          <span class="status-dot"></span>
+          <span>Menunggu Validasi</span>
+        </span>
+      {% endif %}
+
+      <span class="font-mono-code text-xs font-semibold px-3 py-1 rounded-full border"
         style="background-color: var(--bg-elevated); border-color: var(--border-main); color: var(--text-muted);">
         {{ resource.course_name }} &middot; Semester {{ resource.semester }} &middot; {{ resource.get_prodi_display }} &middot; {{ resource.curriculum_year }}
       </span>
@@ -31,13 +57,13 @@
     <h1 class="text-2xl sm:text-3xl font-extrabold leading-snug">{{ resource.title }}</h1>
 
     <div class="flex flex-wrap items-center gap-2 text-xs font-medium" style="color: var(--text-muted);">
-      <span>Diunggah oleh <strong style="color: var(--text-primary);">{{ resource.uploader.get_full_name|default:resource.uploader.username }}</strong></span>
+      <span>Dikumpulkan oleh <strong style="color: var(--text-primary);">{{ resource.uploader.get_full_name|default:resource.uploader.username }}</strong></span>
       <span>&middot;</span>
       <span class="font-mono-code">{{ resource.created_at|date:"d M Y" }}</span>
       {% if resource.tags %}
         <span>&middot;</span>
         <div class="inline-flex flex-wrap gap-1.5" data-raw-tags="{{ resource.tags }}" data-clickable-tags="true">
-          <span class="font-mono-code px-2 py-0.5 rounded-md" style="background-color: var(--bg-elevated); color: var(--sky);">{{ resource.tags }}</span>
+          <span class="font-mono-code px-2.5 py-0.5 rounded-full" style="background-color: var(--sky-soft); color: var(--sky);">{{ resource.tags }}</span>
         </div>
       {% endif %}
     </div>
@@ -49,22 +75,22 @@
     {% endif %}
 
     {% if resource.is_scanned_pdf %}
-      <div class="p-3.5 rounded-xl border-[1.5px] text-xs font-semibold flex items-start gap-2.5"
-        style="background-color: var(--amber-soft); border-color: var(--amber); color: var(--text-primary);">
-        <span class="mt-1 w-2 h-2 rounded-full flex-shrink-0" style="background-color: var(--amber);"></span>
+      <div class="p-3.5 rounded-2xl border text-xs font-semibold flex items-start gap-2.5"
+        style="background-color: var(--amber-soft); border-color: var(--amber-border); color: var(--text-primary);">
+        <span class="mt-1 w-2 h-2 rounded-full flex-shrink-0" style="background-color: #F97316;"></span>
         <span>PDF ini terdeteksi sebagai hasil pindaian gambar (scan) sehingga pencarian teks isi dokumen mungkin terbatas.</span>
       </div>
     {% endif %}
   </div>
 
-  <!-- 2-Column Calm Reading Workspace (~62% Left PDF Reader, ~38% Right Relevance & Reviews) -->
+  <!-- 2-Column Workspace (Left PDF Reader, Right Relevance & Reviews) -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
     <!-- Left: Protected PDF Viewer -->
-    <div class="lg:col-span-7 xl:col-span-8 stationery-card overflow-hidden">
-      <div class="px-4 py-3 border-b-[1.5px] flex flex-wrap items-center justify-between gap-2"
+    <div class="lg:col-span-7 xl:col-span-8 edu-card rounded-2xl overflow-hidden anim-enter" style="--stagger: 2;">
+      <div class="px-5 py-3.5 border-b flex flex-wrap items-center justify-between gap-2"
         style="background-color: var(--bg-elevated); border-color: var(--border-main);">
-        <div class="flex items-center gap-2 font-mono-code text-xs font-medium">
+        <div class="flex items-center gap-2 font-mono-code text-xs font-semibold">
           <span>Pratinjau PDF Terproteksi</span>
           {% if resource.extracted_pages %}
             <span style="color: var(--text-muted);">&middot; {{ resource.extracted_pages|length }} halaman teks</span>
@@ -74,13 +100,13 @@
         <div class="flex flex-wrap items-center gap-2">
           {% if request.GET.page %}
             <button type="button" onclick="jumpToPdfPage('{{ request.GET.page|escapejs }}')"
-              class="btn-tactile btn-amber px-3 py-1 text-xs font-mono-code">
+              class="btn-tactile btn-amber btn-pill px-3.5 py-1 text-xs font-mono-code">
               Lompat ke Hal. {{ request.GET.page }}
             </button>
           {% endif %}
           <a href="{% url 'resource_pdf_preview' resource.pk %}{% if request.GET.page %}#page={{ request.GET.page|urlencode }}{% endif %}"
             target="_blank" rel="noopener"
-            class="btn-tactile px-3 py-1 text-xs font-mono-code">
+            class="btn-tactile btn-pill px-3.5 py-1 text-xs font-mono-code">
             Buka Tab Baru &nearr;
           </a>
         </div>
@@ -91,7 +117,7 @@
           src="{% url 'resource_pdf_preview' resource.pk %}{% if request.GET.page %}#page={{ request.GET.page|urlencode }}{% endif %}"
           width="100%" height="640"
           title="Pratinjau {{ resource.title }}"
-          class="w-full rounded-xl border-[1.5px]"
+          class="w-full rounded-xl border"
           style="border-color: var(--border-main); background-color: var(--pdf-paper);">
         </iframe>
       </div>
@@ -100,52 +126,63 @@
     <!-- Right: Curriculum Relevance & Peer Reviews -->
     <div class="lg:col-span-5 xl:col-span-4 space-y-5">
 
-      <!-- Curriculum Relevance Voting Box -->
-      <div class="stationery-card p-5 space-y-3">
+      <!-- Curriculum Relevance Voting Card -->
+      <div class="edu-card edu-card-interactive rounded-2xl p-5 sm:p-6 space-y-3.5 anim-enter" style="--stagger: 3;">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold uppercase tracking-wide">Masih sesuai silabus?</span>
-          <span class="font-mono-code text-xs font-bold" style="color: var(--mint);">{{ relevance_pct }}% Relevan</span>
+          <span class="text-xs font-extrabold uppercase tracking-wide" style="color: var(--text-muted);">Masih sesuai silabus?</span>
+          <span class="font-mono-code text-xs font-extrabold" style="color: var(--mint);">{{ relevance_pct }}% Relevan</span>
         </div>
 
-        <div class="w-full h-2 rounded-full overflow-hidden" style="background-color: var(--bg-elevated);">
-          <div class="h-full transition-all duration-300" style="width: {{ relevance_pct }}%; background-color: var(--mint);"></div>
+        <div class="progress-track">
+          <div class="progress-fill {% if total_reviews > 0 and relevance_pct < 50 %}progress-fill-rose{% elif total_reviews == 0 %}progress-fill-amber{% endif %}"
+            style="width: {{ relevance_pct }}%;"></div>
         </div>
 
         <form method="post" class="grid grid-cols-2 gap-2.5 pt-1">
           {% csrf_token %}
           <button type="submit" name="quick_vote" value="relevant"
-            class="btn-tactile py-2 px-2 text-xs {% if user_review and user_review.is_still_relevant %}btn-mint{% endif %}">
+            class="btn-tactile btn-pill py-2 px-2 text-xs {% if user_review and user_review.is_still_relevant %}btn-mint{% endif %}">
             Relevan ({{ relevant_count }})
           </button>
           <button type="submit" name="quick_vote" value="outdated"
-            class="btn-tactile py-2 px-2 text-xs {% if user_review and not user_review.is_still_relevant %}btn-coral{% endif %}">
+            class="btn-tactile btn-pill py-2 px-2 text-xs {% if user_review and not user_review.is_still_relevant %}btn-coral{% endif %}">
             Perlu Update ({{ outdated_count }})
           </button>
         </form>
       </div>
 
-      <!-- Peer Rating & Reviews Box -->
-      <div class="stationery-card p-5 space-y-4">
-        <div class="flex items-center justify-between pb-2.5 border-b" style="border-color: var(--border-main);">
+      <!-- Peer Rating & Reviews Card -->
+      <div class="edu-card rounded-2xl p-5 sm:p-6 space-y-4 anim-enter" style="--stagger: 4;">
+        <div class="flex items-center justify-between pb-3 border-b" style="border-color: var(--border-main);">
           <div class="flex items-baseline gap-1.5">
             <span class="font-mono-code text-2xl font-extrabold">{{ avg_rating }}</span>
             <span class="font-mono-code text-xs" style="color: var(--text-muted);">/ 5.0</span>
           </div>
-          <span class="font-mono-code text-xs" style="color: var(--text-muted);">{{ total_reviews }} ulasan</span>
+          {% if user_review %}
+            <span class="status-badge status-success">
+              <span class="status-dot"></span>
+              <span>Sudah Dinilai</span>
+            </span>
+          {% else %}
+            <span class="status-badge status-pending">
+              <span class="status-dot"></span>
+              <span>Menunggu Ulasanmu</span>
+            </span>
+          {% endif %}
         </div>
 
         <form method="post" class="space-y-3">
           {% csrf_token %}
           {% if form.non_field_errors %}
-            <div class="p-2.5 rounded-xl border text-xs font-semibold"
-              style="background-color: var(--coral-soft); border-color: var(--coral);">
+            <div class="p-3 rounded-2xl border text-xs font-semibold"
+              style="background-color: var(--coral-soft); border-color: var(--coral-border);">
               {{ form.non_field_errors }}
             </div>
           {% endif %}
 
           <div class="flex items-center justify-between">
-            <label for="{{ form.rating.id_for_label }}" class="text-xs font-extrabold uppercase tracking-wide">
-              Beri Rating &amp; Ulasan
+            <label for="{{ form.rating.id_for_label }}" class="text-xs font-extrabold uppercase tracking-wide" style="color: var(--text-muted);">
+              Beri Rating ({{ total_reviews }} ulasan)
             </label>
             <div id="starPickerBar" class="hidden items-center gap-1">
               {% for s in "12345" %}
@@ -162,7 +199,7 @@
           </div>
 
           <label for="{{ form.is_still_relevant.id_for_label }}"
-            class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl border-[1.5px] cursor-pointer text-xs font-semibold"
+            class="flex items-center justify-between gap-2.5 p-3 rounded-xl border cursor-pointer text-xs font-semibold"
             style="background-color: var(--bg-input); border-color: var(--border-main);">
             <span>Materi masih sesuai silabus saat ini</span>
             {{ form.is_still_relevant }}
@@ -174,7 +211,7 @@
             {{ form.comment.errors }}
           </div>
 
-          <button type="submit" class="btn-tactile btn-sky w-full py-2.5 text-xs">
+          <button type="submit" class="btn-tactile btn-sky btn-pill w-full py-2.5 text-xs">
             Kirim Ulasan
           </button>
         </form>
@@ -182,20 +219,27 @@
         <!-- Reviews List -->
         <div class="pt-3 border-t space-y-2.5 max-h-[280px] overflow-y-auto pr-1" style="border-color: var(--border-main);">
           {% for rev in reviews %}
-            <div class="p-3 rounded-xl border space-y-1.5"
+            <div class="p-3.5 rounded-2xl border space-y-1.5"
               style="background-color: var(--bg-input); border-color: var(--border-main);">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-bold">{{ rev.user.get_full_name|default:rev.user.username }}</span>
-                <span class="font-mono-code text-xs font-bold inline-flex items-center gap-1" style="color: var(--amber);">
+                <span class="font-mono-code text-xs font-bold inline-flex items-center gap-1" style="color: #F59E0B;">
                   &#9733; {{ rev.rating }}/5
                 </span>
               </div>
 
               <div class="flex items-center gap-2">
-                <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded-md border"
-                  style="{% if rev.is_still_relevant %}background-color: var(--mint-soft); border-color: var(--mint); color: var(--mint);{% else %}background-color: var(--coral-soft); border-color: var(--coral); color: var(--coral);{% endif %}">
-                  {% if rev.is_still_relevant %}Relevan{% else %}Perlu Update{% endif %}
-                </span>
+                {% if rev.is_still_relevant %}
+                  <span class="status-badge status-success !px-2 !py-0.5 !text-[10px]">
+                    <span class="status-dot"></span>
+                    <span>Relevan</span>
+                  </span>
+                {% else %}
+                  <span class="status-badge status-late !px-2 !py-0.5 !text-[10px]">
+                    <span class="status-dot"></span>
+                    <span>Perlu Update</span>
+                  </span>
+                {% endif %}
                 <span class="font-mono-code text-[10px]" style="color: var(--text-muted);">
                   {{ rev.created_at|date:"d M Y" }}
                 </span>
@@ -235,7 +279,7 @@
     selectEl.value = String(numeric);
     document.querySelectorAll('[data-star-btn]').forEach((btn) => {
       const s = Number(btn.getAttribute('data-star-btn'));
-      btn.style.color = s <= numeric ? 'var(--amber)' : 'var(--text-muted)';
+      btn.style.color = s <= numeric ? '#F59E0B' : 'var(--text-muted)';
     });
   }
 
