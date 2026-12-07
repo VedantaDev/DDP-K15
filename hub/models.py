@@ -19,6 +19,7 @@ class Resource(models.Model):
     PRODI_CHOICES = [
         ("ILKOM", "Ilmu Komputer"),
         ("SI", "Sistem Informasi"),
+        ("AI", "Kecerdasan Artifisial (AI)"),
         ("UMUM", "Mata Kuliah Wajib Fakultas"),
     ]
     DOC_TYPE_CHOICES = [

@@ -88,7 +88,7 @@ DDP-K15/
 - **`User(AbstractUser)`** (`AUTH_USER_MODEL = "hub.User"`):
   - `email` (`EmailField(unique=True)`), `is_verified` (`BooleanField`), serta field legacy `otp_code` & `otp_expires_at`.
 - **`Resource`**:
-  - Metadata akademik: `title`, `description`, `prodi` (`ILKOM` | `SI` | `UMUM`), `curriculum_year` (default `"Kurikulum 2024"`), `semester` (`1–8`), `course_name`, `doc_type` (`CATATAN` | `RANGKUMAN` | `LATIHAN` | `UJIAN`), `tags` (string dipisah koma).
+  - Metadata akademik: `title`, `description`, `prodi` (`ILKOM` | `SI` | `AI` | `UMUM`), `curriculum_year` (default `"Kurikulum 2024"`), `semester` (`1–8`), `course_name`, `doc_type` (`CATATAN` | `RANGKUMAN` | `LATIHAN` | `UJIAN`), `tags` (string dipisah koma).
   - File & indeks teks: `file` (`uploads/%Y/%m/`), `extracted_pages` (`JSONField` berisi list `{"page": int, "text": str}`), `full_text` (`TextField`), `is_scanned_pdf` (`BooleanField`).
   - Relasi & waktu: `uploader` (`ForeignKey` ke `hub.User`), `created_at`.
 - **`Review`**:

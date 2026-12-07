@@ -60,7 +60,7 @@ Setiap berkas PDF yang diunggah diekstrak secara otomatis halaman demi halaman, 
      - **Kemiripan `< 50.0%` (`ok`):** Dokumen dinyatakan unik dan langsung diindeks.
    - Apabila kolom `tags` dikosongkan dan teks PDF memiliki minimal 30 karakter, `extract_auto_tags()` secara otomatis menghasilkan hingga **4 *tag* kata kunci** dengan bobot TF-IDF tertinggi (`len(term) > 3`).
 4. **Kategorisasi Akademik Terstruktur:**
-   - Mendukung penyaringan berlapis yang dikombinasikan langsung dengan kueri pencarian berdasarkan **Program Studi** (`Ilmu Komputer`, `Sistem Informasi`, `Mata Kuliah Wajib Fakultas`), **Semester** (`1` sampai `8`), dan **Jenis Dokumen** (`Catatan Kuliah`, `Rangkuman Materi`, `Latihan Soal`, `Arsip & Pembahasan Ujian`), dilengkapi metadata tahun kurikulum.
+   - Mendukung penyaringan berlapis yang dikombinasikan langsung dengan kueri pencarian berdasarkan **Program Studi** (`Ilmu Komputer`, `Sistem Informasi`, `Kecerdasan Artifisial (AI)`, `Mata Kuliah Wajib Fakultas`), **Semester** (`1` sampai `8`), dan **Jenis Dokumen** (`Catatan Kuliah`, `Rangkuman Materi`, `Latihan Soal`, `Arsip & Pembahasan Ujian`), dilengkapi metadata tahun kurikulum.
 5. **Pratinjau PDF Tersemat (*Jump-to-Page*), Deteksi *Scanned PDF*, & Unduhan Langsung:**
    - Menyediakan pratinjau dokumen menggunakan `<iframe>` terintegrasi yang mendukung lompatan otomatis ke nomor halaman hasil pencarian (`#page=X`), tombol buka di tab baru, tombol unduh langsung, serta indikator peringatan otomatis apabila PDF terdeteksi sebagai hasil pindaian gambar (`len(full_text) < 30`).
 6. ***Peer Rating* & Validasi Relevansi Silabus:**
