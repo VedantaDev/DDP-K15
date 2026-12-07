@@ -1,0 +1,318 @@
+{% extends "hub/base.html" %}
+{% block title %}TemanPacil — Jelajahi Catatan &amp; Materi Fasilkom UI{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- HERO CARD (OPTION A: ZERO OVERLAP, SPOTLIGHT RIGHT) -->
+  <section class="stationery-card p-6 sm:p-8">
+    <div class="hero-grid">
+      <!-- Left Column -->
+      <div class="space-y-4">
+        <h1 class="text-2xl sm:text-3xl lg:text-[34px] font-extrabold leading-tight tracking-tight">
+          {% if user.is_authenticated %}Halo, {{ user.first_name|default:user.username }}! Lagi ngebut {% else %}Lagi cari catatan {% endif %}<span class="relative inline-block pb-1">matkul apa malam ini?<svg class="absolute left-0 bottom-0 w-full h-2.5 overflow-visible" viewBox="0 0 220 10" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7 C40 1, 82 10, 125 5 C162 1, 194 9, 218 4" stroke="var(--amber)" stroke-width="4.5" stroke-linecap="round"/></svg></span>
+        </h1>
+
+        <p class="text-sm sm:text-base font-medium leading-relaxed" style="color: var(--text-muted);">
+          Cari catatan kuliah, rangkuman, atau arsip ujian Fasilkom UI langsung menembus isi halaman PDF-nya.
+        </p>
+
+        <!-- Single Clean In-Document Smart Search Bar -->
+        <form method="get" id="searchForm" class="pt-1 space-y-3">
+          {% if selected_prodi %}<input type="hidden" name="prodi" value="{{ selected_prodi }}" />{% endif %}
+          {% if selected_semester %}<input type="hidden" name="semester" value="{{ selected_semester }}" />{% endif %}
+          {% if selected_doc_type %}<input type="hidden" name="doc_type" value="{{ selected_doc_type }}" />{% endif %}
+
+          <div class="relative flex items-center">
+            <span class="absolute left-3.5 pointer-events-none" style="color: var(--text-muted);">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+
+            <input
+              id="smart-search-input"
+              type="text"
+              name="q"
+              value="{{ query }}"
+              placeholder="Cari topik, rumus, atau isi halaman PDF... (tekan /)"
+              class="stationery-input w-full pl-11 pr-36 py-3 text-sm sm:text-base font-medium"
+            />
+
+            <div class="absolute right-2 flex items-center gap-1.5">
+              {% if query %}
+                <a href="{% url 'index' %}{% if selected_prodi or selected_semester or selected_doc_type %}?prodi={{ selected_prodi|urlencode }}&amp;semester={{ selected_semester|urlencode }}&amp;doc_type={{ selected_doc_type|urlencode }}{% endif %}"
+                  class="btn-tactile btn-pill px-2.5 py-1 text-xs">
+                  Hapus
+                </a>
+              {% else %}
+                <span class="hidden sm:inline-block font-mono-code text-[11px] font-medium px-2 py-0.5 rounded-md border"
+                  style="background-color: var(--bg-elevated); border-color: var(--border-main); color: var(--text-muted);">
+                  TF-IDF
+                </span>
+              {% endif %}
+              <button type="submit" class="btn-tactile btn-sky btn-pill px-3.5 py-1 text-xs">
+                Cari
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Search Chips -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold" style="color: var(--text-muted);">Coba cari:</span>
+            <a href="{% url 'index' %}?q={% if query|lower != 'rekursi' %}rekursi{% endif %}&amp;prodi={{ selected_prodi|urlencode }}&amp;semester={{ selected_semester|urlencode }}&amp;doc_type={{ selected_doc_type|urlencode }}"
+              class="btn-tactile btn-pill px-3 py-1 text-xs font-mono-code {% if query|lower == 'rekursi' %}btn-amber{% endif %}">#rekursi</a>
+            <a href="{% url 'index' %}?q={% if query|lower != 'integral' %}integral{% endif %}&amp;prodi={{ selected_prodi|urlencode }}&amp;semester={{ selected_semester|urlencode }}&amp;doc_type={{ selected_doc_type|urlencode }}"
+              class="btn-tactile btn-pill px-3 py-1 text-xs font-mono-code {% if query|lower == 'integral' %}btn-amber{% endif %}">#integral</a>
+            <a href="{% url 'index' %}?q={% if query|lower != 'sql' %}SQL{% endif %}&amp;prodi={{ selected_prodi|urlencode }}&amp;semester={{ selected_semester|urlencode }}&amp;doc_type={{ selected_doc_type|urlencode }}"
+              class="btn-tactile btn-pill px-3 py-1 text-xs font-mono-code {% if query|lower == 'sql' %}btn-amber{% endif %}">#SQL</a>
+            <a href="{% url 'index' %}?q={% if query|lower != 'normalisasi' %}normalisasi{% endif %}&amp;prodi={{ selected_prodi|urlencode }}&amp;semester={{ selected_semester|urlencode }}&amp;doc_type={{ selected_doc_type|urlencode }}"
+              class="btn-tactile btn-pill px-3 py-1 text-xs font-mono-code {% if query|lower == 'normalisasi' %}btn-amber{% endif %}">#normalisasi</a>
+            <a href="{% url 'index' %}?q={% if query|lower != 'big-o' %}big-o{% endif %}&amp;prodi={{ selected_prodi|urlencode }}&amp;semester={{ selected_semester|urlencode }}&amp;doc_type={{ selected_doc_type|urlencode }}"
+              class="btn-tactile btn-pill px-3 py-1 text-xs font-mono-code {% if query|lower == 'big-o' %}btn-amber{% endif %}">#big-o</a>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right Column: Spotlight Mascot Stage (Zero Overlap) -->
+      <div class="owl-stage">
+        <div id="hero-owl-btn" onclick="cycleOwlQuote()" class="owl-svg-wrap" title="Klik burung hantu untuk ganti pesan">
+          {% include 'hub/_owl_mascot.html' %}
+        </div>
+        <div class="owl-speech-bubble">
+          <p id="owl-quote-text" class="text-xs sm:text-[13px] font-semibold leading-snug">
+            Lagi ngebut matkul apa malam ini? Pelan-pelan aja, satu halaman dulu.
+          </p>
+          <div id="owl-quote-meta" class="font-mono-code text-[10px] mt-1.5" style="color: var(--text-muted);">
+            Klik burung hantu &middot; 1/6
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLEAN FILTER STRIP -->
+  <section class="stationery-card p-4 sm:p-5 space-y-3.5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <!-- Prodi Filter Pills -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold uppercase tracking-wide mr-1" style="color: var(--text-muted);">Prodi:</span>
+        <a href="{% url 'index' %}?q={{ query|urlencode }}&amp;semester={{ selected_semester|urlencode }}&amp;doc_type={{ selected_doc_type|urlencode }}"
+          class="btn-tactile btn-pill px-3.5 py-1.5 text-xs {% if not selected_prodi %}btn-sky{% endif %}">
+          Semua
+        </a>
+        {% for val, label in prodi_choices %}
+          <a href="{% url 'index' %}?q={{ query|urlencode }}&amp;prodi={{ val|urlencode }}&amp;semester={{ selected_semester|urlencode }}&amp;doc_type={{ selected_doc_type|urlencode }}"
+            class="btn-tactile btn-pill px-3.5 py-1.5 text-xs {% if selected_prodi == val %}btn-sky{% endif %}">
+            {{ label }}
+          </a>
+        {% endfor %}
+      </div>
+
+      <!-- Semester Dropdown -->
+      <form method="get" class="flex items-center gap-2">
+        {% if query %}<input type="hidden" name="q" value="{{ query }}" />{% endif %}
+        {% if selected_prodi %}<input type="hidden" name="prodi" value="{{ selected_prodi }}" />{% endif %}
+        {% if selected_doc_type %}<input type="hidden" name="doc_type" value="{{ selected_doc_type }}" />{% endif %}
+        <label for="semesterSelect" class="text-xs font-bold uppercase tracking-wide" style="color: var(--text-muted);">Semester:</label>
+        <select id="semesterSelect" name="semester" onchange="this.form.submit()"
+          class="stationery-input !w-auto px-3 py-1.5 text-xs font-bold cursor-pointer">
+          <option value="" {% if not selected_semester %}selected{% endif %}>Semua</option>
+          {% for s in "12345678" %}
+            <option value="{{ s }}" {% if selected_semester == s %}selected{% endif %}>Semester {{ s }}</option>
+          {% endfor %}
+        </select>
+      </form>
+    </div>
+
+    <!-- Document Type Filter Pills -->
+    <div class="pt-3 border-t flex flex-wrap items-center justify-between gap-3" style="border-color: var(--border-main);">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold uppercase tracking-wide mr-1" style="color: var(--text-muted);">Jenis:</span>
+        <a href="{% url 'index' %}?q={{ query|urlencode }}&amp;prodi={{ selected_prodi|urlencode }}&amp;semester={{ selected_semester|urlencode }}"
+          class="btn-tactile btn-pill px-3.5 py-1.5 text-xs"
+          style="{% if not selected_doc_type %}background-color: var(--sky-soft); border-color: var(--sky); color: var(--sky);{% endif %}">
+          Semua Jenis
+        </a>
+        {% for val, label in doc_type_choices %}
+          <a href="{% url 'index' %}?q={{ query|urlencode }}&amp;prodi={{ selected_prodi|urlencode }}&amp;semester={{ selected_semester|urlencode }}&amp;doc_type={{ val|urlencode }}"
+            class="btn-tactile btn-pill px-3.5 py-1.5 text-xs doc-{{ val }}"
+            style="{% if selected_doc_type == val %}background-color: var(--doc-soft); border-color: var(--doc-accent); color: var(--doc-accent);{% endif %}">
+            <span class="w-2 h-2 rounded-full inline-block" style="background-color: var(--doc-accent, var(--sky));"></span>
+            <span>{{ label }}</span>
+          </a>
+        {% endfor %}
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        {% if query or selected_prodi or selected_semester or selected_doc_type %}
+          <a href="{% url 'index' %}" class="text-xs font-bold hover:underline" style="color: var(--sky);">
+            Reset
+          </a>
+        {% endif %}
+        <span class="font-mono-code text-xs" style="color: var(--text-muted);">
+          {{ resources|length }} materi
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2-COLUMN SPACIOUS MATERIAL GRID OR EMPTY STATE -->
+  {% if resources %}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {% for res in resources %}
+        <a href="{% url 'resource_detail' res.pk %}{% if res.snippet_info %}?page={{ res.snippet_info.page }}{% endif %}"
+          class="binder-card doc-{{ res.doc_type }} flex flex-col justify-between text-left no-underline focus:outline-none">
+          <!-- 4px Binder-Tab Top Color Strip -->
+          <div class="h-1 w-full" style="background-color: var(--doc-accent, var(--sky));"></div>
+
+          <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <!-- Top Sticker & Course Pill -->
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="sticker-tag px-2.5 py-0.5 rounded-lg text-xs font-bold border"
+                  style="background-color: var(--doc-soft, var(--sky-soft)); border-color: var(--doc-accent, var(--sky)); color: var(--doc-accent, var(--sky));">
+                  <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--doc-accent, var(--sky));"></span>
+                  <span>{{ res.get_doc_type_display }}</span>
+                </span>
+
+                <div class="flex flex-wrap items-center gap-1.5">
+                  {% if query and res.relevance_score %}
+                    <span class="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded-md border"
+                      style="background-color: var(--mint-soft); border-color: var(--mint); color: var(--mint);">
+                      TF-IDF {{ res.relevance_score }}%
+                    </span>
+                  {% endif %}
+                  <span class="font-mono-code text-[11px] font-medium px-2 py-0.5 rounded-md border"
+                    style="background-color: var(--bg-elevated); border-color: var(--border-main); color: var(--text-muted);">
+                    {{ res.course_name }} &middot; Sem {{ res.semester }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Title & Summary -->
+              <div>
+                <h2 class="text-base sm:text-lg font-bold leading-snug" data-highlight-target>{{ res.title }}</h2>
+                {% if res.description %}
+                  <p class="text-xs sm:text-[13px] font-medium mt-1.5 leading-relaxed" style="color: var(--text-muted);">
+                    {{ res.description|truncatechars:140 }}
+                  </p>
+                {% endif %}
+              </div>
+
+              <!-- In-Document Matched Page Snippet -->
+              {% if res.snippet_info %}
+                <div class="p-3 rounded-xl border-[1.5px] text-xs space-y-1"
+                  style="background-color: var(--bg-input); border-color: var(--amber);">
+                  <div class="font-mono-code text-[10px] font-medium" style="color: var(--amber);">
+                    In-Document Snippet (Hal. {{ res.snippet_info.page }})
+                  </div>
+                  <p class="leading-relaxed" style="color: var(--text-muted);" data-highlight-target>{{ res.snippet_info.snippet }}</p>
+                </div>
+              {% endif %}
+
+              <!-- Topic Tags -->
+              {% if res.tags %}
+                <div class="flex flex-wrap gap-1.5" data-raw-tags="{{ res.tags }}">
+                  <span class="font-mono-code text-[11px] px-2 py-0.5 rounded-md"
+                    style="background-color: var(--bg-elevated); color: var(--text-muted);">{{ res.tags }}</span>
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Card Footer: Rating, Relevance, & Exclusive Lock Indicator -->
+            <div class="pt-3 border-t flex items-center justify-between gap-2 text-xs font-bold" style="border-color: var(--border-main);">
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="inline-flex items-center gap-1" style="color: var(--amber);">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <span>{% if res.avg_rating_val %}{{ res.avg_rating_val }}{% else %}Baru{% endif %}</span>
+                </span>
+                <span class="font-mono-code font-medium" style="color: var(--mint);">
+                  {{ res.relevance_pct }}% Relevan
+                </span>
+                <span class="font-medium hidden sm:inline" style="color: var(--text-muted);">
+                  &middot; {{ res.uploader.first_name|default:res.uploader.username }}
+                </span>
+              </div>
+
+              {% if user.is_authenticated %}
+                <span class="text-xs font-bold shrink-0" style="color: var(--sky);">Buka PDF &rarr;</span>
+              {% else %}
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-bold shrink-0"
+                  style="background-color: var(--bg-elevated); border-color: var(--border-main); color: var(--text-muted);">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  <span>Masuk untuk buka</span>
+                </span>
+              {% endif %}
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="stationery-card p-10 text-center max-w-md mx-auto space-y-4">
+      <div class="w-40 mx-auto">
+        {% include 'hub/_owl_mascot.html' with variant='empty' owl_id='empty' %}
+      </div>
+      <h2 class="text-lg font-extrabold">Materi yang kamu cari belum ketemu</h2>
+      <p class="text-sm font-medium leading-relaxed" style="color: var(--text-muted);">
+        Coba ganti kata kunci pencarian, reset filter di atas, atau bagikan catatan pertamamu untuk membantu teman seangkatan.
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+        {% if query or selected_prodi or selected_semester or selected_doc_type %}
+          <a href="{% url 'index' %}" class="btn-tactile px-4 py-2 text-xs">
+            Reset Pencarian
+          </a>
+        {% endif %}
+        <a href="{% url 'upload_resource' %}" class="btn-tactile btn-sky px-5 py-2 text-xs">
+          Upload PDF Pertama
+        </a>
+      </div>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const OWL_QUOTES = [
+    'Lagi ngebut matkul apa malam ini? Pelan-pelan aja, satu halaman dulu.',
+    'Jangan lupa minum air putih ya, begadang boleh tapi tetap jaga badan.',
+    'Ketik rumus DDP 1, Kalkulus, atau SQL—aku cari sampai isi halaman PDF-nya.',
+    'Masuk dengan Google dulu ya buat buka dan unduh file PDF lengkapnya.',
+    'Punya catatan kuliah rapi? Upload ke sini biar bantu teman seangkatan.',
+    'Semua file di sini dicek duplikatnya pakai TF-IDF biar katalog tetap bersih.'
+  ];
+  let owlQuoteIdx = 0;
+
+  function cycleOwlQuote() {
+    owlQuoteIdx = (owlQuoteIdx + 1) % OWL_QUOTES.length;
+    const textEl = document.getElementById('owl-quote-text');
+    const metaEl = document.getElementById('owl-quote-meta');
+    const owlEl = document.getElementById('hero-owl-btn');
+    if (textEl) textEl.textContent = OWL_QUOTES[owlQuoteIdx];
+    if (metaEl) metaEl.innerHTML = 'Klik burung hantu &middot; ' + (owlQuoteIdx + 1) + '/' + OWL_QUOTES.length;
+    if (owlEl) {
+      owlEl.classList.remove('owl-bouncing');
+      void owlEl.offsetWidth;
+      owlEl.classList.add('owl-bouncing');
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const activeQuery = "{{ query|escapejs }}".trim();
+    if (!activeQuery) return;
+    const terms = activeQuery.split(/\s+/).filter((t) => t.length >= 2);
+    if (!terms.length) return;
+    const escaped = terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+    const regex = new RegExp('(' + escaped + ')', 'gi');
+
+    document.querySelectorAll('[data-highlight-target]').forEach((el) => {
+      const safeText = el.textContent
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      el.innerHTML = safeText.replace(regex, '<mark class="snippet-mark">$1</mark>');
+    });
+  });
+</script>
+{% endblock %}

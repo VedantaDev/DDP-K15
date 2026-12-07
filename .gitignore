@@ -1,0 +1,11 @@
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+db.sqlite3
+/media/
+/staticfiles/
+.env
+.env.*
+!.env.example
+_design_ref.html

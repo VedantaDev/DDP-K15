@@ -1,0 +1,254 @@
+{% extends "hub/base.html" %}
+{% block title %}{{ resource.title }} — TemanPacil{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- Top Navigation & Protected Download Action -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <a href="{% url 'index' %}" class="btn-tactile px-3.5 py-1.5 text-xs">
+      &larr; Kembali ke Jelajahi
+    </a>
+    <a href="{% url 'resource_pdf_download' resource.pk %}" class="btn-tactile btn-sky px-4 py-1.5 text-xs">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Unduh PDF</span>
+    </a>
+  </div>
+
+  <!-- Document Header -->
+  <div class="space-y-2.5 doc-{{ resource.doc_type }}">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold border"
+        style="background-color: var(--doc-soft, var(--sky-soft)); border-color: var(--doc-accent, var(--sky)); color: var(--doc-accent, var(--sky));">
+        {{ resource.get_doc_type_display }}
+      </span>
+      <span class="font-mono-code text-xs px-2.5 py-0.5 rounded-md border"
+        style="background-color: var(--bg-elevated); border-color: var(--border-main); color: var(--text-muted);">
+        {{ resource.course_name }} &middot; Semester {{ resource.semester }} &middot; {{ resource.get_prodi_display }} &middot; {{ resource.curriculum_year }}
+      </span>
+    </div>
+
+    <h1 class="text-2xl sm:text-3xl font-extrabold leading-snug">{{ resource.title }}</h1>
+
+    <div class="flex flex-wrap items-center gap-2 text-xs font-medium" style="color: var(--text-muted);">
+      <span>Diunggah oleh <strong style="color: var(--text-primary);">{{ resource.uploader.get_full_name|default:resource.uploader.username }}</strong></span>
+      <span>&middot;</span>
+      <span class="font-mono-code">{{ resource.created_at|date:"d M Y" }}</span>
+      {% if resource.tags %}
+        <span>&middot;</span>
+        <div class="inline-flex flex-wrap gap-1.5" data-raw-tags="{{ resource.tags }}" data-clickable-tags="true">
+          <span class="font-mono-code px-2 py-0.5 rounded-md" style="background-color: var(--bg-elevated); color: var(--sky);">{{ resource.tags }}</span>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if resource.description %}
+      <p class="text-sm font-medium leading-relaxed pt-1" style="color: var(--text-muted);">
+        {{ resource.description }}
+      </p>
+    {% endif %}
+
+    {% if resource.is_scanned_pdf %}
+      <div class="p-3.5 rounded-xl border-[1.5px] text-xs font-semibold flex items-start gap-2.5"
+        style="background-color: var(--amber-soft); border-color: var(--amber); color: var(--text-primary);">
+        <span class="mt-1 w-2 h-2 rounded-full flex-shrink-0" style="background-color: var(--amber);"></span>
+        <span>PDF ini terdeteksi sebagai hasil pindaian gambar (scan) sehingga pencarian teks isi dokumen mungkin terbatas.</span>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- 2-Column Calm Reading Workspace (~62% Left PDF Reader, ~38% Right Relevance & Reviews) -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Left: Protected PDF Viewer -->
+    <div class="lg:col-span-7 xl:col-span-8 stationery-card overflow-hidden">
+      <div class="px-4 py-3 border-b-[1.5px] flex flex-wrap items-center justify-between gap-2"
+        style="background-color: var(--bg-elevated); border-color: var(--border-main);">
+        <div class="flex items-center gap-2 font-mono-code text-xs font-medium">
+          <span>Pratinjau PDF Terproteksi</span>
+          {% if resource.extracted_pages %}
+            <span style="color: var(--text-muted);">&middot; {{ resource.extracted_pages|length }} halaman teks</span>
+          {% endif %}
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          {% if request.GET.page %}
+            <button type="button" onclick="jumpToPdfPage('{{ request.GET.page|escapejs }}')"
+              class="btn-tactile btn-amber px-3 py-1 text-xs font-mono-code">
+              Lompat ke Hal. {{ request.GET.page }}
+            </button>
+          {% endif %}
+          <a href="{% url 'resource_pdf_preview' resource.pk %}{% if request.GET.page %}#page={{ request.GET.page|urlencode }}{% endif %}"
+            target="_blank" rel="noopener"
+            class="btn-tactile px-3 py-1 text-xs font-mono-code">
+            Buka Tab Baru &nearr;
+          </a>
+        </div>
+      </div>
+
+      <div class="p-3 sm:p-4" style="background-color: var(--bg-input);">
+        <iframe id="pdfViewerFrame"
+          src="{% url 'resource_pdf_preview' resource.pk %}{% if request.GET.page %}#page={{ request.GET.page|urlencode }}{% endif %}"
+          width="100%" height="640"
+          title="Pratinjau {{ resource.title }}"
+          class="w-full rounded-xl border-[1.5px]"
+          style="border-color: var(--border-main); background-color: var(--pdf-paper);">
+        </iframe>
+      </div>
+    </div>
+
+    <!-- Right: Curriculum Relevance & Peer Reviews -->
+    <div class="lg:col-span-5 xl:col-span-4 space-y-5">
+
+      <!-- Curriculum Relevance Voting Box -->
+      <div class="stationery-card p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase tracking-wide">Masih sesuai silabus?</span>
+          <span class="font-mono-code text-xs font-bold" style="color: var(--mint);">{{ relevance_pct }}% Relevan</span>
+        </div>
+
+        <div class="w-full h-2 rounded-full overflow-hidden" style="background-color: var(--bg-elevated);">
+          <div class="h-full transition-all duration-300" style="width: {{ relevance_pct }}%; background-color: var(--mint);"></div>
+        </div>
+
+        <form method="post" class="grid grid-cols-2 gap-2.5 pt-1">
+          {% csrf_token %}
+          <button type="submit" name="quick_vote" value="relevant"
+            class="btn-tactile py-2 px-2 text-xs {% if user_review and user_review.is_still_relevant %}btn-mint{% endif %}">
+            Relevan ({{ relevant_count }})
+          </button>
+          <button type="submit" name="quick_vote" value="outdated"
+            class="btn-tactile py-2 px-2 text-xs {% if user_review and not user_review.is_still_relevant %}btn-coral{% endif %}">
+            Perlu Update ({{ outdated_count }})
+          </button>
+        </form>
+      </div>
+
+      <!-- Peer Rating & Reviews Box -->
+      <div class="stationery-card p-5 space-y-4">
+        <div class="flex items-center justify-between pb-2.5 border-b" style="border-color: var(--border-main);">
+          <div class="flex items-baseline gap-1.5">
+            <span class="font-mono-code text-2xl font-extrabold">{{ avg_rating }}</span>
+            <span class="font-mono-code text-xs" style="color: var(--text-muted);">/ 5.0</span>
+          </div>
+          <span class="font-mono-code text-xs" style="color: var(--text-muted);">{{ total_reviews }} ulasan</span>
+        </div>
+
+        <form method="post" class="space-y-3">
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="p-2.5 rounded-xl border text-xs font-semibold"
+              style="background-color: var(--coral-soft); border-color: var(--coral);">
+              {{ form.non_field_errors }}
+            </div>
+          {% endif %}
+
+          <div class="flex items-center justify-between">
+            <label for="{{ form.rating.id_for_label }}" class="text-xs font-extrabold uppercase tracking-wide">
+              Beri Rating &amp; Ulasan
+            </label>
+            <div id="starPickerBar" class="hidden items-center gap-1">
+              {% for s in "12345" %}
+                <button type="button" data-star-btn="{{ s }}" onclick="selectStarRating('{{ s }}')"
+                  class="text-xl leading-none focus:outline-none transition-transform hover:scale-125"
+                  aria-label="Beri {{ s }} bintang">&#9733;</button>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div id="nativeRatingSelectWrap">
+            {{ form.rating }}
+            {{ form.rating.errors }}
+          </div>
+
+          <label for="{{ form.is_still_relevant.id_for_label }}"
+            class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl border-[1.5px] cursor-pointer text-xs font-semibold"
+            style="background-color: var(--bg-input); border-color: var(--border-main);">
+            <span>Materi masih sesuai silabus saat ini</span>
+            {{ form.is_still_relevant }}
+          </label>
+          {{ form.is_still_relevant.errors }}
+
+          <div>
+            {{ form.comment }}
+            {{ form.comment.errors }}
+          </div>
+
+          <button type="submit" class="btn-tactile btn-sky w-full py-2.5 text-xs">
+            Kirim Ulasan
+          </button>
+        </form>
+
+        <!-- Reviews List -->
+        <div class="pt-3 border-t space-y-2.5 max-h-[280px] overflow-y-auto pr-1" style="border-color: var(--border-main);">
+          {% for rev in reviews %}
+            <div class="p-3 rounded-xl border space-y-1.5"
+              style="background-color: var(--bg-input); border-color: var(--border-main);">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold">{{ rev.user.get_full_name|default:rev.user.username }}</span>
+                <span class="font-mono-code text-xs font-bold inline-flex items-center gap-1" style="color: var(--amber);">
+                  &#9733; {{ rev.rating }}/5
+                </span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded-md border"
+                  style="{% if rev.is_still_relevant %}background-color: var(--mint-soft); border-color: var(--mint); color: var(--mint);{% else %}background-color: var(--coral-soft); border-color: var(--coral); color: var(--coral);{% endif %}">
+                  {% if rev.is_still_relevant %}Relevan{% else %}Perlu Update{% endif %}
+                </span>
+                <span class="font-mono-code text-[10px]" style="color: var(--text-muted);">
+                  {{ rev.created_at|date:"d M Y" }}
+                </span>
+              </div>
+
+              {% if rev.comment %}
+                <p class="text-xs leading-relaxed" style="color: var(--text-muted);">{{ rev.comment }}</p>
+              {% endif %}
+            </div>
+          {% empty %}
+            <p class="text-xs text-center py-3 font-medium" style="color: var(--text-muted);">
+              Belum ada ulasan untuk materi ini.
+            </p>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const protectedPreviewUrl = "{% url 'resource_pdf_preview' resource.pk %}";
+
+  function jumpToPdfPage(pageNum) {
+    const frame = document.getElementById('pdfViewerFrame');
+    if (!frame) return;
+    frame.src = protectedPreviewUrl + '#page=' + encodeURIComponent(pageNum);
+  }
+
+  function selectStarRating(val) {
+    const selectEl = document.getElementById('{{ form.rating.id_for_label }}');
+    if (!selectEl) return;
+    const numeric = Number(val);
+    selectEl.value = String(numeric);
+    document.querySelectorAll('[data-star-btn]').forEach((btn) => {
+      const s = Number(btn.getAttribute('data-star-btn'));
+      btn.style.color = s <= numeric ? 'var(--amber)' : 'var(--text-muted)';
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const selectEl = document.getElementById('{{ form.rating.id_for_label }}');
+    const starBar = document.getElementById('starPickerBar');
+    const nativeWrap = document.getElementById('nativeRatingSelectWrap');
+    if (selectEl && starBar && nativeWrap) {
+      starBar.classList.remove('hidden');
+      starBar.classList.add('flex');
+      nativeWrap.classList.add('sr-only');
+      selectStarRating(selectEl.value || '5');
+    }
+  });
+</script>
+{% endblock %}
