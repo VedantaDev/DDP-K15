@@ -161,4 +161,63 @@ document.addEventListener('DOMContentLoaded', () => {
       );
     }
   }
+});  
+// === Simple App/Game BGM Controller ===
+const BGM_STATE_KEY = 'temanpacil-bgm-on';
+const BGM_TIME_KEY = 'temanpacil-bgm-time';
+
+function updateBgmUI(isPlaying) {
+  const icon = document.getElementById('bgm-icon');
+  const label = document.getElementById('bgm-label');
+  if (icon) icon.textContent = isPlaying ? '🔊' : '🔇';
+  if (label) label.textContent = isPlaying ? 'Sound: On' : 'Sound: Off';
+}
+
+function toggleBacksound() {
+  const audio = document.getElementById('bg-music');
+  if (!audio) return;
+
+  if (audio.paused) {
+    audio.volume = 0.2;
+    audio.play()
+      .then(() => {
+        localStorage.setItem(BGM_STATE_KEY, 'true');
+        updateBgmUI(true);
+      })
+      .catch(() => {
+        showToast('Klik sekali lagi untuk menyalakan suara.');
+      });
+  } else {
+    audio.pause();
+    localStorage.setItem(BGM_STATE_KEY, 'false');
+    updateBgmUI(false);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const audio = document.getElementById('bg-music');
+  if (!audio) return;
+
+  const isOn = localStorage.getItem(BGM_STATE_KEY) === 'true';
+  const savedTime = parseFloat(localStorage.getItem(BGM_TIME_KEY) || '0');
+
+  if (!isNaN(savedTime) && savedTime > 0) {
+    audio.currentTime = savedTime;
+  }
+
+  if (isOn) {
+    audio.volume = 0.2;
+    audio.play()
+      .then(() => updateBgmUI(true))
+      .catch(() => updateBgmUI(false));
+  } else {
+    updateBgmUI(false);
+  }
+});
+
+window.addEventListener('beforeunload', () => {
+  const audio = document.getElementById('bg-music');
+  if (audio) {
+    localStorage.setItem(BGM_TIME_KEY, String(audio.currentTime || 0));
+  }
 });

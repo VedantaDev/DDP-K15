@@ -61,6 +61,10 @@
 
       <!-- Right: Theme Toggle + Auth Slot -->
       <div class="flex items-center gap-2">
+        <button type="button" id="bgm-toggle-btn" onclick="toggleBacksound()" class="btn-tactile btn-pill px-3 py-1.5 text-xs" title="Putar / Jeda Suara Latar">
+       <span id="bgm-icon">🔇</span>
+       <span id="bgm-label" class="hidden md:inline">Sound: Off</span>
+        </button>
         <button type="button" onclick="toggleTheme()" class="btn-tactile btn-pill px-3 py-1.5 text-xs" title="Ganti Mode Cerah / Mode Malam">
           <!-- Moon Icon (Mode Malam) -->
           <span class="theme-dark-only inline-flex items-center gap-1.5">
@@ -201,6 +205,9 @@
   </script>
 
   <!-- Canvas Confetti CDN -->
+   <audio id="bg-music" loop preload="none">
+  <source src="{% static 'hub/audio/bgm.mp3' %}" type="audio/mpeg" />
+</audio>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
   <!-- TemanPacil Interactive UI Script -->
