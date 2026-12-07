@@ -9,7 +9,7 @@ from ..services.nlp_engine import CUSTOM_STOPWORDS, find_page_snippet
 
 def index_view(request):
     resources = (
-        Resource.objects.select_related("uploader")
+        Resource.objects.select_related("uploader", "uploader__profile")
         .annotate(
             avg_rating_raw=Avg("reviews__rating"),
             review_count=Count("reviews"),

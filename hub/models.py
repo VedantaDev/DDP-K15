@@ -1,3 +1,4 @@
+from django.core.exceptions import ObjectDoesNotExist
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.utils import timezone
@@ -13,6 +14,30 @@ class User(AbstractUser):
         if not self.otp_code or not self.otp_expires_at:
             return False
         return self.otp_code == code and timezone.now() <= self.otp_expires_at
+
+    @property
+    def is_sso_member(self) -> bool:
+        if self.is_superuser:
+            return True
+        try:
+            return bool(self.profile.is_sso_verified)
+        except ObjectDoesNotExist:
+            return False
+
+
+class UserProfile(models.Model):
+    user = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name="profile"
+    )
+    is_sso_verified = models.BooleanField(default=False)
+    sso_username = models.CharField(max_length=100, blank=True)
+    full_name = models.CharField(max_length=150, blank=True)
+    npm = models.CharField(max_length=30, blank=True)
+    kd_org = models.CharField(max_length=50, blank=True)
+
+    def __str__(self):
+        status = "Fasilkom UI" if self.is_sso_verified else "Viewer"
+        return f"{self.user.username} ({status})"
 
 
 class Resource(models.Model):

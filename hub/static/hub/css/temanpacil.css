@@ -421,6 +421,25 @@ h1, h2, h3, .font-heading {
   box-shadow: 0 8px 20px -6px rgba(139, 92, 246, 0.45);
 }
 
+.btn-sso-ui {
+  background-color: #FACC15;
+  border: 1.5px solid #EAB308;
+  border-bottom: 3.5px solid #CA8A04;
+  color: #0F172A !important;
+  box-shadow: 0 8px 20px -6px rgba(234, 179, 8, 0.45);
+}
+
+.btn-sso-ui:hover:not(:disabled) {
+  background-color: #FDE047;
+  border-color: #CA8A04;
+  border-bottom-color: #A16207;
+  box-shadow: 0 12px 24px -6px rgba(234, 179, 8, 0.55);
+}
+
+.btn-sso-ui:active:not(:disabled) {
+  border-bottom-width: 1.5px;
+}
+
 .btn-pill {
   border-radius: 9999px;
 }

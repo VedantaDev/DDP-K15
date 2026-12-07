@@ -3,13 +3,13 @@ from urllib.parse import urlsplit
 
 from django.contrib import messages
 from django.contrib.auth import logout
-from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.urls import Resolver404, resolve, reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from ..forms import ResourceUploadForm
 from ..models import Resource
+from ..permissions import is_sso_verified_user, sso_verified_required
 from ..services.nlp_engine import check_duplicate, extract_auto_tags
 from ..services.pdf_parser import extract_pdf_by_page
 
@@ -45,11 +45,15 @@ def _describe_locked_destination(next_url: str) -> tuple[str, str]:
     if match.url_name in (
         "resource_detail",
         "resource_pdf_preview",
-        "resource_pdf_download",
     ):
         pk = match.kwargs.get("pk")
         res = Resource.objects.filter(pk=pk).only("title").first() if pk else None
         return "detail", (res.title if res else "")
+
+    if match.url_name == "resource_pdf_download":
+        pk = match.kwargs.get("pk")
+        res = Resource.objects.filter(pk=pk).only("title").first() if pk else None
+        return "download", (res.title if res else "")
 
     if match.url_name == "upload_resource":
         return "upload", ""
@@ -69,7 +73,7 @@ def verify_otp_view(request):
 
 def login_view(request):
     next_url = _get_safe_next_url(request)
-    if request.user.is_authenticated:
+    if request.user.is_authenticated and is_sso_verified_user(request.user):
         return redirect(next_url or "index")
 
     lock_reason, locked_resource_title = _describe_locked_destination(next_url)
@@ -97,7 +101,7 @@ def logout_view(request):
     return redirect("index")
 
 
-@login_required(login_url="login")
+@sso_verified_required
 def upload_resource_view(request):
     if request.method == "POST":
         form = ResourceUploadForm(request.POST, request.FILES)

@@ -1,8 +1,10 @@
 from django.urls import path
-from .views import auth_views, main_views, search_views
+from .views import auth_views, main_views, search_views, sso_views
 
 urlpatterns = [
     path("", main_views.index_view, name="index"),
+    path("accounts/sso/login/", sso_views.sso_login_view, name="sso_login"),
+    path("accounts/sso/callback/", sso_views.sso_callback_view, name="sso_callback"),
     path("register/", auth_views.register_view, name="register"),
     path("verify-otp/", auth_views.verify_otp_view, name="verify_otp"),
     path("login/", auth_views.login_view, name="login"),
