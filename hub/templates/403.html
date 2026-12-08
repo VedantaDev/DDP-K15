@@ -1,0 +1,18 @@
+{% extends "hub/base.html" %}
+{% block title %}{{ t.err_403_title }} &middot; TemanPacil{% endblock %}
+
+{% block content %}
+<div class="min-h-[55vh] flex items-center justify-center py-4">
+  <div class="edu-card rounded-2xl p-8 sm:p-9 max-w-md w-full text-center space-y-5 anim-enter" style="--stagger: 0;">
+    <div class="error-code" aria-hidden="true">403</div>
+    <div class="space-y-2">
+      <h1 class="text-xl sm:text-2xl font-extrabold">{{ t.err_403_heading }}</h1>
+      <p class="text-sm font-medium leading-relaxed" style="color: var(--text-muted);">{{ t.err_403_desc }}</p>
+    </div>
+    <div class="space-y-2.5 pt-1">
+      <a href="{% url 'sso_login' %}" class="btn-tactile btn-sso-ui btn-pill w-full py-3 px-5 text-sm font-extrabold">{{ t.err_sso_btn }}</a>
+      <a href="{% url 'index' %}" class="btn-tactile btn-pill w-full py-2.5 px-5 text-xs">&larr; {{ t.err_home_btn }}</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -660,3 +660,96 @@ mark.snippet-mark {
 .owl-eyes-blink { animation: owlBlink 5s infinite; transform-origin: 140px 92px; }
 .owl-bouncing   { animation: springBounce 0.32s ease-out; }
 .toast-el       { animation: toastIn 0.2s ease-out forwards; }
+
+
+/* ============================================================================
+   FOOTER & ERROR PAGES
+   ============================================================================ */
+.site-footer {
+  border-top: 1px solid var(--border-main);
+  background-color: var(--bg-nav);
+}
+
+.footer-link {
+  color: var(--sky);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.15s ease;
+}
+
+.footer-link:hover,
+.footer-link:focus-visible {
+  border-bottom-color: currentColor;
+  outline: none;
+}
+
+.error-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  font-size: 3.25rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--sky);
+}
+
+/* ============================================================================
+   NARROW MOBILE (<= 430px): keep the navbar inside the viewport
+   ============================================================================ */
+@media (max-width: 430px) {
+  .nav-actions { gap: 4px; }
+  .nav-actions .nav-icon-btn { width: 32px !important; height: 32px !important; }
+  .nav-lang { height: 32px !important; }
+  .nav-lang a { padding-left: 8px !important; padding-right: 8px !important; }
+  .nav-brand-mark { width: 32px !important; height: 32px !important; }
+}
+/* ---------- First-visit tour ---------- */
+.tour-trigger {
+  display: inline-flex; align-items: center; gap: 4px; margin-top: 6px;
+  padding: 1px 8px 1px 3px; border-radius: 999px; border: 1px solid var(--border-main);
+  background: transparent; color: var(--text-muted);
+  font-size: 10.5px; font-weight: 600; cursor: pointer; opacity: .8;
+  transition: opacity .15s, color .15s, border-color .15s;
+}
+.tour-trigger:hover, .tour-trigger:focus-visible { opacity: 1; color: var(--sky); border-color: var(--border-strong); }
+.tour-trigger-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 15px; height: 15px; border-radius: 50%;
+  background: var(--sky-soft); color: var(--sky); font-size: 10px; font-weight: 800;
+}
+
+.tp-tour-overlay { position: fixed; inset: 0; z-index: 9000; }
+.tp-tour-overlay.tp-tour-dim { background: rgba(15, 23, 42, 0.55); }
+.tp-tour-spot {
+  position: fixed; border-radius: 16px; pointer-events: none;
+  box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.55), 0 0 0 3px var(--sky-bright);
+  transition: left .25s ease, top .25s ease, width .25s ease, height .25s ease;
+}
+.tp-tour-card {
+  position: fixed; width: min(340px, calc(100vw - 24px)); box-sizing: border-box;
+  padding: 14px 16px 12px; border-radius: 18px;
+  background: var(--bg-surface); color: var(--text-primary);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: var(--card-shadow-hover), 4px 4px 0 var(--shadow-solid);
+}
+.tp-tour-head { display: flex; align-items: center; gap: 10px; }
+.tp-tour-owl { width: 38px; height: 38px; flex: none; }
+.tp-tour-title { flex: 1; margin: 0; font-size: 15px; font-weight: 800; line-height: 1.25; }
+.tp-tour-progress {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 700;
+  padding: 2px 8px; border-radius: 999px; background: var(--bg-elevated); color: var(--text-muted);
+}
+.tp-tour-body { margin: 10px 0 12px; font-size: 13px; font-weight: 500; line-height: 1.55; color: var(--text-muted); }
+.tp-tour-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tp-tour-right { display: flex; gap: 6px; margin-left: auto; }
+.tp-tour-skip {
+  background: none; border: 0; padding: 6px 4px; cursor: pointer;
+  font-size: 12px; font-weight: 600; color: var(--text-muted); text-decoration: underline;
+}
+.tp-tour-btn {
+  padding: 6px 14px; border-radius: 999px; cursor: pointer;
+  font-size: 12px; font-weight: 700; border: 1.5px solid var(--border-main);
+  background: var(--bg-elevated); color: var(--text-primary);
+}
+.tp-tour-next { background: var(--sky); border-color: var(--sky-dark); color: var(--sky-ink); }
+.tp-tour-skip:focus-visible, .tp-tour-btn:focus-visible { outline: 2px solid var(--sky-bright); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .tp-tour-spot { transition: none; } }

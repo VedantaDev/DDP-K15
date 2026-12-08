@@ -887,3 +887,23 @@ class BilingualBookmarksProfileAndLeaderboardTests(TestCase):
         self.assertContains(resp, "Rizky Ramadhan")
         self.assertNotContains(resp, "Dina Pasif")
 
+
+
+class ErrorPageTests(TestCase):
+    def test_404_uses_custom_template(self):
+        resp = self.client.get("/halaman-tidak-ada/")
+        self.assertEqual(resp.status_code, 404)
+        self.assertTemplateUsed(resp, "404.html")
+        self.assertContains(resp, "Halaman tidak ditemukan", status_code=404)
+        self.assertContains(resp, "https://github.com/VedantaDev/DDP-K15", status_code=404)
+
+    def test_403_handler_uses_custom_template(self):
+        from django.core.exceptions import PermissionDenied
+        from django.views.defaults import permission_denied
+
+        request = self.client.get("/").wsgi_request
+        resp = permission_denied(request, PermissionDenied())
+        self.assertEqual(resp.status_code, 403)
+        body = resp.content.decode()
+        self.assertIn("SSO UI", body)
+        self.assertIn("sivitas Fasilkom UI", body)

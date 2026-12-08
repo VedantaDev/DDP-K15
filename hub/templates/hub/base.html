@@ -32,11 +32,11 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- TRANSLUCENT STATIONERY NAVBAR -->
-  <header class="sticky top-0 z-40 edu-navbar">
+  <header data-tour="account" class="sticky top-0 z-40 edu-navbar">
     <div class="max-w-5xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
       <!-- Left: Owl Mascot + Brand Wordmark -->
       <a href="{% url 'index' %}" class="flex items-center gap-2 focus:outline-none group shrink-0 whitespace-nowrap">
-        <div class="w-9 h-9 flex-shrink-0 rounded-xl flex items-center justify-center p-1 border transition-transform duration-200 group-hover:scale-105"
+        <div class="nav-brand-mark w-9 h-9 flex-shrink-0 rounded-xl flex items-center justify-center p-1 border transition-transform duration-200 group-hover:scale-105"
           style="background-color: var(--bg-elevated); border-color: var(--border-main);">
           {% include 'hub/_owl_mascot.html' with variant='mini' owl_id='navbar' %}
         </div>
@@ -79,9 +79,9 @@
       </nav>
 
       <!-- Right: Language Switcher + Circular Sound & Theme Icons + Compact Profile & Sign Out -->
-      <div class="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+      <div class="nav-actions flex items-center gap-1.5 shrink-0 whitespace-nowrap">
         <!-- Compact ID | EN Language Switcher -->
-        <div class="inline-flex items-center h-9 p-1 rounded-full border text-[11px] font-mono-code font-bold whitespace-nowrap shrink-0"
+        <div class="nav-lang inline-flex items-center h-9 p-1 rounded-full border text-[11px] font-mono-code font-bold whitespace-nowrap shrink-0"
           style="background-color: var(--bg-elevated); border-color: var(--border-main);"
           role="group" aria-label="{{ t.lang_switcher_label }}">
           <a href="{% url 'set_language' 'id' %}"
@@ -163,7 +163,7 @@
 
           <!-- Mobile Compact Avatar + Status Dot -->
           <a href="{% url 'profile' %}"
-            class="sm:hidden relative w-9 h-9 rounded-full inline-flex items-center justify-center text-[11px] font-extrabold no-underline shrink-0 whitespace-nowrap border"
+            class="nav-icon-btn sm:hidden relative w-9 h-9 rounded-full inline-flex items-center justify-center text-[11px] font-extrabold no-underline shrink-0 whitespace-nowrap border"
             style="background-color: var(--sky-soft); color: var(--sky); border-color: var(--border-main);"
             title="{{ t.nav_profile }} ({% if is_sso_verified %}{{ t.badge_fasilkom }}{% else %}{{ t.badge_viewer }}{% endif %})"
             aria-label="{{ t.nav_profile }}">
@@ -249,6 +249,15 @@
 
     {% block content %}{% endblock %}
   </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-medium text-center" style="color: var(--text-muted);">
+      <span>TemanPacil &middot; DDP1 Kelompok 15 Fasilkom UI</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://github.com/VedantaDev/DDP-K15" target="_blank" rel="noopener noreferrer" class="footer-link font-semibold">GitHub</a>
+    </div>
+  </footer>
 
   <!-- Submission Celebration Modal -->
   <div id="celebration-modal"

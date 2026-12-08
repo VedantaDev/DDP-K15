@@ -1,5 +1,5 @@
 {% extends "hub/base.html" %}
-{% load hub_extras %}
+{% load static %}{% load hub_extras %}
 {% block title %}{{ t.index_page_title }}{% endblock %}
 
 {% block content %}
@@ -29,7 +29,7 @@
         </p>
 
         <!-- Smart Search Bar (Flexbox layout to prevent overlapping badge/button) -->
-        <form method="get" id="searchForm" class="pt-0.5 space-y-2.5">
+        <form method="get" id="searchForm" data-tour="search" class="pt-0.5 space-y-2.5">
           {% if selected_prodi %}<input type="hidden" name="prodi" value="{{ selected_prodi }}" />{% endif %}
           {% if selected_semester %}<input type="hidden" name="semester" value="{{ selected_semester }}" />{% endif %}
           {% if selected_doc_type %}<input type="hidden" name="doc_type" value="{{ selected_doc_type }}" />{% endif %}
@@ -104,13 +104,16 @@
           <div id="owl-quote-meta" class="font-mono-code text-[10px] mt-1.5" style="color: var(--text-muted);">
             {{ t.owl_click_meta }} &middot; 1/{{ owl_quotes|length }}
           </div>
+          <button type="button" id="tour-replay-btn" class="tour-trigger" title="{{ t.tour_trigger_title }}" aria-label="{{ t.tour_trigger_title }}">
+            <span class="tour-trigger-mark" aria-hidden="true">?</span>{{ t.tour_trigger }}
+          </button>
         </div>
       </div>
     </div>
   </section>
 
   <!-- COMPACT 2-ROW FILTER TOOLBAR -->
-  <section class="edu-card rounded-2xl p-4 sm:px-5 sm:py-4 space-y-3 anim-enter" style="--stagger: 1;">
+  <section data-tour="filters" class="edu-card rounded-2xl p-4 sm:px-5 sm:py-4 space-y-3 anim-enter" style="--stagger: 1;">
     <!-- Row 1: Prodi / Major Tabs + Material Counter -->
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-1.5">
@@ -490,9 +493,11 @@
   </section>
 </div>
 {{ owl_quotes|json_script:"owl-quotes-data" }}
+<script id="tour-i18n-data" type="application/json">{"label":"{{ t.tour_dialog_label|escapejs }}","skip":"{{ t.tour_skip|escapejs }}","back":"{{ t.tour_back|escapejs }}","next":"{{ t.tour_next|escapejs }}","start":"{{ t.tour_start|escapejs }}","steps":[{"title":"{{ t.tour_1_title|escapejs }}","body":"{{ t.tour_1_body|escapejs }}"},{"title":"{{ t.tour_2_title|escapejs }}","body":"{{ t.tour_2_body|escapejs }}"},{"title":"{{ t.tour_3_title|escapejs }}","body":"{{ t.tour_3_body|escapejs }}"},{"title":"{{ t.tour_4_title|escapejs }}","body":"{{ t.tour_4_body|escapejs }}"}]}</script>
 {% endblock %}
 
 {% block extra_js %}
+<script src="{% static 'hub/js/onboarding.js' %}"></script>
 <script>
   const owlQuotesNode = document.getElementById('owl-quotes-data');
   const OWL_QUOTES = owlQuotesNode ? JSON.parse(owlQuotesNode.textContent) : [];
