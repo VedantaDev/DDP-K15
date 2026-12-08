@@ -444,6 +444,44 @@ h1, h2, h3, .font-heading {
   border-radius: 9999px;
 }
 
+/* Compact circular icon-only navbar action buttons */
+.nav-icon-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.nav-icon-btn:hover:not(:disabled) {
+  color: var(--text-primary);
+}
+
+.nav-icon-btn-danger:hover:not(:disabled) {
+  color: var(--coral);
+  border-color: var(--coral-border);
+  background-color: var(--coral-soft);
+}
+
+#bgm-toggle-btn .bgm-svg-on {
+  display: none;
+}
+
+#bgm-toggle-btn[data-bgm-playing="true"] {
+  background-color: var(--sky-soft);
+  border-color: var(--border-strong);
+  color: var(--sky);
+}
+
+#bgm-toggle-btn[data-bgm-playing="true"] .bgm-svg-on {
+  display: block;
+}
+
+#bgm-toggle-btn[data-bgm-playing="true"] .bgm-svg-off {
+  display: none;
+}
+
 /* ============================================================================
    DJANGO FORM CONTROLS (.form-control, .form-select, .stationery-input)
    ============================================================================ */
