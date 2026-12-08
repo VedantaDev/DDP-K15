@@ -9,3 +9,8 @@ db.sqlite3
 .env.*
 !.env.example
 _design_ref.html
+*.log
+desktop.ini
+.vscode/
+.idea/
+PROJECT_CONTEXT.md
