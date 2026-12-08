@@ -446,8 +446,8 @@ h1, h2, h3, .font-heading {
 
 /* Compact circular icon-only navbar action buttons */
 .nav-icon-btn {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   border-radius: 9999px;
   flex-shrink: 0;
