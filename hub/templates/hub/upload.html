@@ -2,12 +2,12 @@
 {% block title %}{{ t.upload_page_title }}{% endblock %}
 
 {% block content %}
-<div class="max-w-3xl mx-auto space-y-6">
+<div class="max-w-3xl mx-auto space-y-5">
 
-  <!-- Header -->
-  <div class="space-y-2 anim-enter" style="--stagger: 0;">
+  <!-- Editorial Page Header -->
+  <div class="space-y-1.5 anim-enter" style="--stagger: 0;">
     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border"
-      style="background-color: var(--bg-elevated); border-color: var(--border-main); color: var(--sky);">
+      style="background-color: var(--bg-elevated); border-color: var(--border-main); color: var(--text-muted);">
       <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--sky);"></span>
       <span>{{ t.upload_pill }}</span>
     </div>
@@ -19,30 +19,30 @@
     </p>
   </div>
 
-  <!-- Submission Progress Card -->
-  <div class="edu-card rounded-2xl p-4 sm:p-5 space-y-3 anim-enter" style="--stagger: 1;">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <span class="text-xs font-extrabold uppercase tracking-wide" style="color: var(--text-muted);">{{ t.upload_status_label }}</span>
-        <span id="uploadStatusBadge" class="status-badge status-pending">
-          <span class="status-dot"></span>
-          <span id="uploadStatusText">{{ t.upload_status_waiting }}</span>
-        </span>
-      </div>
-      <span id="uploadProgressPct" class="font-mono-code text-xs font-bold" style="color: var(--sky);">0% {{ t.upload_complete_suffix }}</span>
-    </div>
-    <div class="progress-track">
-      <div id="uploadProgressFill" class="progress-fill progress-fill-amber" style="width: 10%;"></div>
-    </div>
-  </div>
-
-  <!-- Submission Form Card -->
+  <!-- Single Cohesive Stationery Submission Form Card -->
   <form id="uploadSubmissionForm" method="post" enctype="multipart/form-data"
-    class="edu-card edu-card-interactive rounded-2xl p-6 sm:p-8 space-y-6 anim-enter" style="--stagger: 2;">
+    class="edu-card rounded-2xl p-6 sm:p-8 space-y-6 anim-enter" style="--stagger: 1;">
     {% csrf_token %}
 
+    <!-- Compact Integrated Completion Strip -->
+    <div class="pb-4 border-b space-y-2" style="border-color: var(--border-main);">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold" style="color: var(--text-muted);">{{ t.upload_status_label }}</span>
+          <span id="uploadStatusBadge" class="status-badge status-pending">
+            <span class="status-dot"></span>
+            <span id="uploadStatusText">{{ t.upload_status_waiting }}</span>
+          </span>
+        </div>
+        <span id="uploadProgressPct" class="font-mono-code text-xs font-semibold" style="color: var(--text-muted);">0% {{ t.upload_complete_suffix }}</span>
+      </div>
+      <div class="progress-track">
+        <div id="uploadProgressFill" class="progress-fill progress-fill-amber" style="width: 8%;"></div>
+      </div>
+    </div>
+
     {% if form.non_field_errors %}
-      <div class="p-4 rounded-2xl border text-xs font-semibold"
+      <div class="p-4 rounded-xl border text-xs font-semibold"
         style="background-color: var(--coral-soft); border-color: var(--coral-border); color: var(--text-primary);">
         {{ form.non_field_errors }}
       </div>
@@ -51,15 +51,15 @@
     <!-- PDF Dropzone -->
     <div>
       <div id="pdfDropzone"
-        class="relative p-7 rounded-2xl border-2 border-dashed text-center space-y-3 transition-all duration-200"
+        class="relative p-6 sm:p-7 rounded-2xl border border-dashed text-center space-y-2.5 transition-colors duration-150"
         style="background-color: var(--bg-input); border-color: var(--border-strong);">
         <div class="absolute inset-0 opacity-0 cursor-pointer z-10 [&>input]:w-full [&>input]:h-full [&>input]:cursor-pointer">
           {{ form.file }}
         </div>
         <div class="pointer-events-none space-y-2">
-          <div class="w-12 h-12 mx-auto rounded-2xl flex items-center justify-center shadow-sm"
-            style="background: linear-gradient(135deg, var(--sky-soft), var(--teal-soft)); color: var(--sky);">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <div class="w-11 h-11 mx-auto rounded-xl border flex items-center justify-center"
+            style="background-color: var(--bg-surface); border-color: var(--border-main); color: var(--sky);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           </div>
           <div id="pickedFileLabel" class="font-bold text-sm sm:text-base">
             {{ t.upload_dropzone_label }}
@@ -75,7 +75,7 @@
     <!-- Metadata Fields -->
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div class="sm:col-span-2">
-        <label for="{{ form.title.id_for_label }}" class="block text-xs font-extrabold uppercase tracking-wide mb-1.5" style="color: var(--text-muted);">
+        <label for="{{ form.title.id_for_label }}" class="block text-xs font-bold mb-1.5" style="color: var(--text-muted);">
           {{ t.field_title }}
         </label>
         {{ form.title }}
@@ -83,7 +83,7 @@
       </div>
 
       <div>
-        <label for="{{ form.course_name.id_for_label }}" class="block text-xs font-extrabold uppercase tracking-wide mb-1.5" style="color: var(--text-muted);">
+        <label for="{{ form.course_name.id_for_label }}" class="block text-xs font-bold mb-1.5" style="color: var(--text-muted);">
           {{ t.field_course }}
         </label>
         {{ form.course_name }}
@@ -91,7 +91,7 @@
       </div>
 
       <div>
-        <label for="{{ form.prodi.id_for_label }}" class="block text-xs font-extrabold uppercase tracking-wide mb-1.5" style="color: var(--text-muted);">
+        <label for="{{ form.prodi.id_for_label }}" class="block text-xs font-bold mb-1.5" style="color: var(--text-muted);">
           {{ t.field_prodi }}
         </label>
         {{ form.prodi }}
@@ -99,7 +99,7 @@
       </div>
 
       <div>
-        <label for="{{ form.semester.id_for_label }}" class="block text-xs font-extrabold uppercase tracking-wide mb-1.5" style="color: var(--text-muted);">
+        <label for="{{ form.semester.id_for_label }}" class="block text-xs font-bold mb-1.5" style="color: var(--text-muted);">
           {{ t.field_semester }} <span class="font-mono-code font-normal">(1–8)</span>
         </label>
         {{ form.semester }}
@@ -107,7 +107,7 @@
       </div>
 
       <div>
-        <label for="{{ form.doc_type.id_for_label }}" class="block text-xs font-extrabold uppercase tracking-wide mb-1.5" style="color: var(--text-muted);">
+        <label for="{{ form.doc_type.id_for_label }}" class="block text-xs font-bold mb-1.5" style="color: var(--text-muted);">
           {{ t.field_doc_type }}
         </label>
         {{ form.doc_type }}
@@ -115,7 +115,7 @@
       </div>
 
       <div>
-        <label for="{{ form.curriculum_year.id_for_label }}" class="block text-xs font-extrabold uppercase tracking-wide mb-1.5" style="color: var(--text-muted);">
+        <label for="{{ form.curriculum_year.id_for_label }}" class="block text-xs font-bold mb-1.5" style="color: var(--text-muted);">
           {{ t.field_curriculum }}
         </label>
         {{ form.curriculum_year }}
@@ -123,8 +123,8 @@
       </div>
 
       <div>
-        <label for="{{ form.tags.id_for_label }}" class="block text-xs font-extrabold uppercase tracking-wide mb-1.5" style="color: var(--text-muted);">
-          {{ t.field_tags }} <span class="font-normal normal-case">{{ t.field_tags_hint }}</span>
+        <label for="{{ form.tags.id_for_label }}" class="block text-xs font-bold mb-1.5" style="color: var(--text-muted);">
+          {{ t.field_tags }} <span class="font-normal">{{ t.field_tags_hint }}</span>
         </label>
         <div class="font-mono-code">
           {{ form.tags }}
@@ -133,57 +133,48 @@
       </div>
 
       <div class="sm:col-span-2">
-        <label for="{{ form.description.id_for_label }}" class="block text-xs font-extrabold uppercase tracking-wide mb-1.5" style="color: var(--text-muted);">
-          {{ t.field_description }} <span class="font-normal normal-case">{{ t.field_optional }}</span>
+        <label for="{{ form.description.id_for_label }}" class="block text-xs font-bold mb-1.5" style="color: var(--text-muted);">
+          {{ t.field_description }} <span class="font-normal">{{ t.field_optional }}</span>
         </label>
         {{ form.description }}
         {{ form.description.errors }}
       </div>
     </div>
 
-    <!-- TF-IDF Duplicate Gatekeeper Reference Strip -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-      <div class="p-3.5 rounded-2xl border space-y-1.5"
-        style="background-color: var(--mint-soft); border-color: var(--mint-border);">
-        <div class="flex items-center justify-between gap-2">
-          <span class="status-badge status-success !px-2 !py-0.5">
-            <span class="status-dot"></span>
-            <span>{{ t.gate_unique }}</span>
-          </span>
-          <span class="font-mono-code font-bold" style="color: var(--mint);">&lt; 50%</span>
-        </div>
-        <p style="color: var(--text-muted);">{{ t.gate_unique_desc }}</p>
+    <!-- TF-IDF similarity policy: three muted tiers -->
+    <div class="px-3.5 py-3 rounded-xl border space-y-2.5"
+      style="background-color: var(--bg-elevated); border-color: var(--border-main);">
+      <div class="flex items-center gap-2 text-xs font-semibold" style="color: var(--text-muted);">
+        <svg class="shrink-0" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="16" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <span>{{ t.gate_footnote }}</span>
       </div>
-
-      <div class="p-3.5 rounded-2xl border space-y-1.5"
-        style="background-color: var(--amber-soft); border-color: var(--amber-border);">
-        <div class="flex items-center justify-between gap-2">
-          <span class="status-badge status-pending !px-2 !py-0.5">
-            <span class="status-dot"></span>
-            <span>{{ t.gate_similar }}</span>
-          </span>
-          <span class="font-mono-code font-bold" style="color: var(--amber);">50–79%</span>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div class="rounded-lg border px-3 py-2 text-xs leading-snug"
+          style="background-color: var(--mint-soft); border-color: var(--mint-border); color: var(--text-primary);">
+          <div class="font-mono-code font-bold" style="color: var(--mint);">{{ t.gate_unique_range }} &middot; {{ t.gate_unique }}</div>
+          <div class="mt-0.5" style="color: var(--text-muted);">{{ t.gate_unique_desc }}</div>
         </div>
-        <p style="color: var(--text-muted);">{{ t.gate_similar_desc }}</p>
-      </div>
-
-      <div class="p-3.5 rounded-2xl border space-y-1.5"
-        style="background-color: var(--coral-soft); border-color: var(--coral-border);">
-        <div class="flex items-center justify-between gap-2">
-          <span class="status-badge status-late !px-2 !py-0.5">
-            <span class="status-dot"></span>
-            <span>{{ t.gate_duplicate }}</span>
-          </span>
-          <span class="font-mono-code font-bold" style="color: var(--coral);">&ge; 80%</span>
+        <div class="rounded-lg border px-3 py-2 text-xs leading-snug"
+          style="background-color: var(--amber-soft); border-color: var(--amber-border); color: var(--text-primary);">
+          <div class="font-mono-code font-bold" style="color: var(--amber);">{{ t.gate_similar_range }} &middot; {{ t.gate_similar }}</div>
+          <div class="mt-0.5" style="color: var(--text-muted);">{{ t.gate_similar_desc }}</div>
         </div>
-        <p style="color: var(--text-muted);">{{ t.gate_duplicate_desc }}</p>
+        <div class="rounded-lg border px-3 py-2 text-xs leading-snug"
+          style="background-color: var(--coral-soft); border-color: var(--coral-border); color: var(--text-primary);">
+          <div class="font-mono-code font-bold" style="color: var(--coral);">{{ t.gate_duplicate_range }} &middot; {{ t.gate_duplicate }}</div>
+          <div class="mt-0.5" style="color: var(--text-muted);">{{ t.gate_duplicate_desc }}</div>
+        </div>
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+    <div class="flex flex-wrap items-center justify-end gap-3 pt-1">
       <a href="{% url 'index' %}" class="btn-tactile btn-pill px-5 py-2.5 text-sm">{{ t.btn_cancel }}</a>
       <button id="submitAssignmentBtn" type="submit" class="btn-tactile btn-sky btn-pill px-6 py-2.5 text-sm">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7z"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         <span>{{ t.btn_submit_upload }}</span>
       </button>
     </div>
@@ -199,9 +190,16 @@
     const titleInput = document.getElementById('{{ form.title.id_for_label }}');
     const courseInput = document.getElementById('{{ form.course_name.id_for_label }}');
     const semesterInput = document.getElementById('{{ form.semester.id_for_label }}');
+    const tagsInput = document.getElementById('{{ form.tags.id_for_label }}');
+    const descInput = document.getElementById('{{ form.description.id_for_label }}');
     const dropzone = document.getElementById('pdfDropzone');
     const label = document.getElementById('pickedFileLabel');
     const meta = document.getElementById('pickedFileMeta');
+
+    if (titleInput) titleInput.setAttribute('placeholder', "{{ t.placeholder_title|escapejs }}");
+    if (courseInput) courseInput.setAttribute('placeholder', "{{ t.placeholder_course|escapejs }}");
+    if (tagsInput) tagsInput.setAttribute('placeholder', "{{ t.placeholder_tags|escapejs }}");
+    if (descInput) descInput.setAttribute('placeholder', "{{ t.placeholder_description|escapejs }}");
 
     const statusBadge = document.getElementById('uploadStatusBadge');
     const statusText = document.getElementById('uploadStatusText');
@@ -216,6 +214,16 @@
     const txtDropMeta = "{{ t.upload_dropzone_meta|escapejs }}";
     const txtFileReady = "{{ t.upload_file_ready_meta|escapejs }}";
     const txtSubmitting = "{{ t.btn_submitting|escapejs }}";
+    const txtErrType = "{{ t.upload_err_type|escapejs }}";
+    const txtErrSize = "{{ t.upload_err_size|escapejs }}";
+    const MAX_BYTES = 10 * 1024 * 1024;
+
+    function fileProblem(file) {
+      if (!file) return '';
+      if (!/\.pdf$/i.test(file.name)) return txtErrType;
+      if (file.size > MAX_BYTES) return txtErrSize;
+      return '';
+    }
 
     function updateProgress() {
       let score = 0;
@@ -226,7 +234,7 @@
 
       if (progressPct) progressPct.textContent = score + '% ' + txtComplete;
       if (progressFill) {
-        progressFill.style.width = Math.max(10, score) + '%';
+        progressFill.style.width = Math.max(8, score) + '%';
         if (score >= 100) {
           progressFill.classList.remove('progress-fill-amber');
         } else {
@@ -247,12 +255,26 @@
     if (fileInput && dropzone && label && meta) {
       fileInput.addEventListener('change', () => {
         const file = fileInput.files && fileInput.files[0];
+        const problem = fileProblem(file);
+        if (problem) {
+          fileInput.value = '';
+          fileInput.setCustomValidity('');
+          if (typeof showToast === 'function') showToast(problem);
+          else alert(problem);
+          label.textContent = txtDropLabel;
+          label.style.color = '';
+          meta.textContent = txtDropMeta;
+          dropzone.style.borderColor = 'var(--coral-border)';
+          dropzone.style.backgroundColor = 'var(--bg-input)';
+          updateProgress();
+          return;
+        }
         if (file) {
           const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
           label.textContent = file.name;
           label.style.color = 'var(--mint)';
           meta.textContent = sizeMb + ' MB · ' + txtFileReady;
-          dropzone.style.borderColor = '#10B981';
+          dropzone.style.borderColor = 'var(--mint-border)';
           dropzone.style.backgroundColor = 'var(--mint-soft)';
         } else {
           label.textContent = txtDropLabel;
@@ -283,9 +305,23 @@
     });
 
     if (form && submitBtn) {
-      form.addEventListener('submit', () => {
+      form.addEventListener('submit', (e) => {
+        const problem = fileProblem(fileInput && fileInput.files && fileInput.files[0]);
+        if (problem) {
+          e.preventDefault();
+          if (typeof showToast === 'function') showToast(problem);
+          else alert(problem);
+          return;
+        }
+        if (submitBtn.disabled) {
+          e.preventDefault();
+          return;
+        }
         if (form.checkValidity()) {
           submitBtn.disabled = true;
+          submitBtn.setAttribute('aria-busy', 'true');
+          submitBtn.style.opacity = '0.7';
+          submitBtn.style.cursor = 'not-allowed';
           submitBtn.innerHTML = '<span>' + txtSubmitting + '</span>';
         }
       });

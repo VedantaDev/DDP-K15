@@ -1,4 +1,4 @@
-/**
+﻿/**
  * TemanPacil Interactive UI Controller
  * - Theme switcher (Light / Dark)
  * - Global '/' & 'Ctrl+K' search focus shortcut
@@ -35,15 +35,15 @@ function toggleTheme() {
   const i18n = window.TEMANPACIL_I18N || {};
   showToast(
     next === 'light'
-      ? (i18n.themeLightToast || 'Mode Cerah aktif.')
-      : (i18n.themeDarkToast || 'Mode Malam aktif.')
+      ? (i18n.themeLightToast || 'Mode terang')
+      : (i18n.themeDarkToast || 'Mode gelap')
   );
 }
 
 function launchCelebrationConfetti() {
   if (typeof window.confetti !== 'function') return;
 
-  const colors = ['#0EA5E9', '#14B8A6', '#8B5CF6', '#10B981', '#F59E0B', '#EC4899'];
+  const colors = ['#0284C7', '#0D9488', '#6366F1', '#10B981', '#F59E0B'];
 
   window.confetti({
     particleCount: 85,
@@ -218,22 +218,15 @@ document.addEventListener('DOMContentLoaded', () => {
       showToast(i18n.reviewSavedToast || 'Ulasan berhasil disimpan.');
     } else {
       openCelebrationModal(
-        i18n.modalTitleDefault || 'Yeay! Tugas & Materi Berhasil Dikumpulkan!',
+        i18n.modalTitleDefault || 'Materi Berhasil Dipublikasikan',
         messageText || i18n.modalSubtitleDefault || ''
       );
     }
   }
 });  
-// === Simple App/Game BGM Controller ===
+// === Background Audio Persistence Controller ===
 const BGM_STATE_KEY = 'temanpacil-bgm-on';
 const BGM_TIME_KEY = 'temanpacil-bgm-time';
-
-function updateBgmUI(isPlaying) {
-  const icon = document.getElementById('bgm-icon');
-  const label = document.getElementById('bgm-label');
-  if (icon) icon.textContent = isPlaying ? '🔊' : '🔇';
-  if (label) label.textContent = isPlaying ? 'Sound: On' : 'Sound: Off';
-}
 
 function toggleBacksound() {
   const audio = document.getElementById('bg-music');
@@ -244,15 +237,14 @@ function toggleBacksound() {
     audio.play()
       .then(() => {
         localStorage.setItem(BGM_STATE_KEY, 'true');
-        updateBgmUI(true);
       })
       .catch(() => {
-        showToast('Klik sekali lagi untuk menyalakan suara.');
+        const i18n = window.TEMANPACIL_I18N || {};
+        showToast(i18n.bgmRetryToast || 'Klik sekali lagi untuk menyalakan suara latar.');
       });
   } else {
     audio.pause();
     localStorage.setItem(BGM_STATE_KEY, 'false');
-    updateBgmUI(false);
   }
 }
 
@@ -269,11 +261,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (isOn) {
     audio.volume = 0.2;
-    audio.play()
-      .then(() => updateBgmUI(true))
-      .catch(() => updateBgmUI(false));
-  } else {
-    updateBgmUI(false);
+    audio.play().catch(() => {});
   }
 });
 

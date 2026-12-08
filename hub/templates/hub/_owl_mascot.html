@@ -31,7 +31,7 @@ Automatically adapts to Dark Mode (:root / [data-theme="dark"]) and Light Mode (
   <path d="M55 65 Q60 63 65 65 L60 72 Z" fill="#F59E0B"/>
 </svg>
 {% else %}
-<svg viewBox="0 0 280 220" class="w-full h-auto block overflow-hidden" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Maskot Burung Hantu TemanPacil">
+<svg viewBox="0 0 280 220" class="w-full h-auto block overflow-hidden" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{{ t.owl_aria_label|default:'Maskot Burung Hantu TemanPacil' }}">
   <defs>
     <radialGradient id="owlGlowDark_{{ gid }}" cx="50%" cy="52%" r="45%">
       <stop offset="0%" stop-color="#FBBF24" stop-opacity="0.20"/>

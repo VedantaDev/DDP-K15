@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}{{ t.site_title_default }}{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'hub/img/favicon.svg' %}" />
 
   <!-- Anti-Flash Theme Script -->
   <script>
@@ -35,8 +36,8 @@
     <div class="max-w-5xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
       <!-- Left: Owl Mascot + Brand Wordmark -->
       <a href="{% url 'index' %}" class="flex items-center gap-2 focus:outline-none group shrink-0 whitespace-nowrap">
-        <div class="w-9 h-9 flex-shrink-0 rounded-xl flex items-center justify-center p-1 transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-105"
-          style="background: linear-gradient(135deg, var(--sky-soft), var(--teal-soft)); border: 1px solid var(--border-main);">
+        <div class="w-9 h-9 flex-shrink-0 rounded-xl flex items-center justify-center p-1 border transition-transform duration-200 group-hover:scale-105"
+          style="background-color: var(--bg-elevated); border-color: var(--border-main);">
           {% include 'hub/_owl_mascot.html' with variant='mini' owl_id='navbar' %}
         </div>
         <div class="flex flex-col leading-none whitespace-nowrap">
@@ -136,9 +137,9 @@
             <a href="{% url 'profile' %}"
               class="inline-flex items-center gap-1.5 no-underline hover:opacity-85 whitespace-nowrap"
               style="color: var(--text-primary);"
-              title="{{ t.nav_profile }} — {{ user.get_full_name|default:user.username }}">
-              <span class="w-6 h-6 rounded-full inline-flex items-center justify-center text-[10px] font-extrabold text-white shrink-0"
-                style="background: linear-gradient(135deg, #0EA5E9, #14B8A6);">
+              title="{{ t.nav_profile }} · {{ user.get_full_name|default:user.username }}">
+              <span class="w-6 h-6 rounded-full inline-flex items-center justify-center text-[10px] font-extrabold shrink-0 border"
+                style="background-color: var(--sky-soft); border-color: rgba(2, 132, 199, 0.22); color: var(--sky);">
                 {% if user.first_name %}{{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}{% else %}{{ user.username|slice:":2"|upper }}{% endif %}
               </span>
               <span class="max-w-[78px] truncate whitespace-nowrap">{{ user.first_name|default:user.username }}</span>
@@ -162,8 +163,8 @@
 
           <!-- Mobile Compact Avatar + Status Dot -->
           <a href="{% url 'profile' %}"
-            class="sm:hidden relative w-9 h-9 rounded-full inline-flex items-center justify-center text-[11px] font-extrabold text-white no-underline shrink-0 whitespace-nowrap border"
-            style="background: linear-gradient(135deg, #0EA5E9, #14B8A6); border-color: var(--border-main);"
+            class="sm:hidden relative w-9 h-9 rounded-full inline-flex items-center justify-center text-[11px] font-extrabold no-underline shrink-0 whitespace-nowrap border"
+            style="background-color: var(--sky-soft); color: var(--sky); border-color: var(--border-main);"
             title="{{ t.nav_profile }} ({% if is_sso_verified %}{{ t.badge_fasilkom }}{% else %}{{ t.badge_viewer }}{% endif %})"
             aria-label="{{ t.nav_profile }}">
             {% if user.first_name %}{{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}{% else %}{{ user.username|slice:":2"|upper }}{% endif %}
@@ -260,15 +261,10 @@
         style="background-color: var(--bg-elevated); color: var(--text-muted);"
         aria-label="{{ t.close_label }}">&times;</button>
 
-      <div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center shadow-lg"
-        style="background: linear-gradient(135deg, #10B981 0%, #0EA5E9 55%, #8B5CF6 100%); color: #FFFFFF;">
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
-          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
-          <path d="M4 22h16"/>
-          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
-          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
-          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+      <div class="w-14 h-14 mx-auto rounded-2xl border flex items-center justify-center"
+        style="background-color: var(--mint-soft); border-color: var(--mint-border); color: var(--mint);">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 6 9 17l-5-5"/>
         </svg>
       </div>
 
@@ -279,7 +275,7 @@
             <span>{{ t.modal_badge_submitted }}</span>
           </span>
         </div>
-        <h2 id="celebration-modal-title" class="text-xl sm:text-2xl font-extrabold leading-snug">
+        <h2 id="celebration-modal-title" class="text-xl font-extrabold leading-snug">
           {{ t.modal_title_default }}
         </h2>
         <p id="celebration-modal-subtitle" class="text-sm font-medium leading-relaxed" style="color: var(--text-muted);">
@@ -287,17 +283,8 @@
         </p>
       </div>
 
-      <div class="p-3.5 rounded-2xl border flex items-center justify-between text-xs font-bold"
-        style="background: linear-gradient(135deg, var(--sky-soft), var(--purple-soft)); border-color: var(--border-main);">
-        <span>{{ t.modal_progress_label }}</span>
-        <span class="font-mono-code px-2.5 py-0.5 rounded-full text-white" style="background: linear-gradient(135deg, #10B981, #0EA5E9);">{{ t.modal_progress_done }}</span>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-        <button type="button" onclick="launchCelebrationConfetti()" class="btn-tactile btn-pill px-4 py-2.5 text-xs">
-          {{ t.modal_btn_replay }}
-        </button>
-        <button type="button" onclick="closeCelebrationModal()" class="btn-tactile btn-sky btn-pill px-6 py-2.5 text-xs">
+      <div class="pt-1">
+        <button type="button" onclick="closeCelebrationModal()" class="btn-tactile btn-sky btn-pill w-full py-2.5 px-6 text-xs">
           {{ t.modal_btn_continue }}
         </button>
       </div>
@@ -314,6 +301,7 @@
       themeLightToast: "{{ t.theme_toast_light|escapejs }}",
       themeDarkToast: "{{ t.theme_toast_dark|escapejs }}",
       reviewSavedToast: "{{ t.toast_review_saved|escapejs }}",
+      bgmRetryToast: "{{ t.sound_retry_toast|escapejs }}",
       modalTitleDefault: "{{ t.modal_title_default|escapejs }}",
       modalSubtitleDefault: "{{ t.modal_subtitle_default|escapejs }}"
     };
