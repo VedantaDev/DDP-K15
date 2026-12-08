@@ -231,7 +231,27 @@
         {% endfor %}
       </div>
 
-      <div class="flex items-center gap-2.5">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Urutkan Materi -->
+        <div class="inline-flex items-center gap-1 p-0.5 rounded-full border text-[11px] font-bold"
+          style="background-color: var(--bg-elevated); border-color: var(--border-main);">
+          <a href="{% url 'index' %}?q={{ query|urlencode }}&amp;prodi={{ selected_prodi|urlencode }}&amp;semester={{ selected_semester|urlencode }}&amp;doc_type={{ selected_doc_type|urlencode }}&amp;sort=latest"
+            class="px-2.5 py-1 rounded-full no-underline transition-colors"
+            style="{% if selected_sort == 'latest' or not selected_sort %}background-color: var(--bg-surface); color: var(--sky); box-shadow: 0 1px 2px var(--shadow-solid);{% else %}color: var(--text-muted);{% endif %}">
+            🕒 Terbaru
+          </a>
+          <a href="{% url 'index' %}?q={{ query|urlencode }}&amp;prodi={{ selected_prodi|urlencode }}&amp;semester={{ selected_semester|urlencode }}&amp;doc_type={{ selected_doc_type|urlencode }}&amp;sort=popular"
+            class="px-2.5 py-1 rounded-full no-underline transition-colors"
+            style="{% if selected_sort == 'popular' %}background-color: var(--bg-surface); color: var(--sky); box-shadow: 0 1px 2px var(--shadow-solid);{% else %}color: var(--text-muted);{% endif %}">
+            🔥 Terpopuler
+          </a>
+          <a href="{% url 'index' %}?q={{ query|urlencode }}&amp;prodi={{ selected_prodi|urlencode }}&amp;semester={{ selected_semester|urlencode }}&amp;doc_type={{ selected_doc_type|urlencode }}&amp;sort=rating"
+            class="px-2.5 py-1 rounded-full no-underline transition-colors"
+            style="{% if selected_sort == 'rating' %}background-color: var(--bg-surface); color: var(--sky); box-shadow: 0 1px 2px var(--shadow-solid);{% else %}color: var(--text-muted);{% endif %}">
+            ⭐ Rating
+          </a>
+        </div>
+
         {% if query or selected_prodi or selected_semester or selected_doc_type %}
           <a href="{% url 'index' %}" class="text-xs font-bold hover:underline" style="color: var(--sky);">
             {{ t.filter_reset }}

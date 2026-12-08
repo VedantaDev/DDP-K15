@@ -132,6 +132,7 @@ def index_view(request):
     prodi = request.GET.get("prodi", "").strip()
     semester = request.GET.get("semester", "").strip()
     doc_type = request.GET.get("doc_type", "").strip()
+    sort_by = request.GET.get("sort", "latest").strip()
 
     if prodi:
         resources = resources.filter(prodi=prodi)
@@ -190,6 +191,14 @@ def index_view(request):
         scored_results.sort(key=lambda x: x.relevance_score, reverse=True)
         results = scored_results
 
+    if sort_by == "popular":
+        results.sort(key=lambda x: (x.download_count, x.created_at), reverse=True)
+    elif sort_by == "rating":
+        results.sort(
+            key=lambda x: (x.avg_rating_val or 0.0, x.total_reviews, x.created_at),
+            reverse=True,
+        )
+
     prodi_choices = [
         (code, translate_prodi(code, lang)) for code, _ in Resource.PRODI_CHOICES
     ]
@@ -199,6 +208,7 @@ def index_view(request):
     ]
 
     context = {
+        "selected_sort": sort_by,
         "resources": results,
         "top_contributors": _get_top_contributors(),
         "wishlist_requests":
