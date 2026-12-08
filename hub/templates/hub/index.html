@@ -368,16 +368,16 @@
         {{ t.empty_search_desc }}
       </p>
       <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-             {% if query %}
-       <form method="post" action="{% url 'request_material' %}" class="inline">
-         {% csrf_token %}
-         <input type="hidden" name="topic" value="{{ query }}" />
-         <button type="submit" class="btn-tactile btn-pill px-4 py-2 text-xs"
-           style="background: linear-gradient(135deg, var(--purple-soft), var(--sky-soft)); color: var(--purple);">
-           🙋 Request Materi "{{ query|truncatechars:24 }}"
-         </button>
-       </form>
-     {% endif %}
+        {% if query %}
+          <form method="post" action="{% url 'request_material' %}" class="inline">
+            {% csrf_token %}
+            <input type="hidden" name="topic" value="{{ query }}" />
+            <button type="submit" class="btn-tactile btn-pill px-4 py-2 text-xs">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+              <span>{{ t.wishlist_request_btn }} "{{ query|truncatechars:24 }}"</span>
+            </button>
+          </form>
+        {% endif %}
         {% if query or selected_prodi or selected_semester or selected_doc_type %}
           <a href="{% url 'index' %}" class="btn-tactile btn-pill px-4 py-2 text-xs">
             {{ t.empty_reset_btn }}
@@ -411,7 +411,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="w-7 h-7 rounded-lg inline-flex items-center justify-center border shrink-0"
-                style="background-color: var(--bg-elevated); border-color: var(--border-main); color: var(--purple);">
+                style="background-color: var(--bg-elevated); border-color: var(--border-main); color: var(--sky);">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M12 20h9"/>
                   <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
@@ -422,7 +422,7 @@
                 <p class="text-[11px] font-medium" style="color: var(--text-muted);">{{ t.wishlist_subtitle }}</p>
               </div>
             </div>
-            <a href="{% url 'upload_resource' %}" class="btn-tactile btn-pill px-3 py-1.5 text-xs whitespace-nowrap">
+            <a href="{% url 'upload_resource' %}" class="btn-tactile btn-sky btn-pill px-3.5 py-1.5 text-xs whitespace-nowrap">
               + {{ t.wishlist_cta }}
             </a>
           </div>
@@ -433,7 +433,7 @@
                 style="background-color: var(--bg-elevated); border-color: var(--border-main);">
                 <span>{{ item.topic }}</span>
                 <span class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded-full"
-                  style="background-color: var(--purple-soft); color: var(--purple);">
+                  style="background-color: var(--sky-soft); color: var(--sky);">
                   {{ item.request_count }}{{ t.wishlist_count_suffix }}
                 </span>
               </span>

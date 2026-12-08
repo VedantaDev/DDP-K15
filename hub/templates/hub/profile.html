@@ -6,10 +6,8 @@
 <div class="max-w-4xl mx-auto space-y-6">
 
   <!-- Compact Stationery Profile & Contributor Summary Card -->
-  <section class="edu-card rounded-2xl p-6 sm:p-7 space-y-5 anim-enter relative overflow-hidden" style="--stagger: 0;">
-    <div class="absolute top-0 left-0 right-0 h-1.5" style="background: linear-gradient(90deg, #0EA5E9 0%, #14B8A6 55%, #8B5CF6 100%);"></div>
-
-    <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
+  <section class="edu-card rounded-2xl p-6 sm:p-7 space-y-5 anim-enter" style="--stagger: 0;">
+    <div class="flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3.5">
         <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-base font-extrabold text-white shrink-0"
           style="background: linear-gradient(135deg, #0EA5E9, #14B8A6);">
@@ -53,35 +51,46 @@
       {% endif %}
     </div>
 
-    <!-- Clean Inline Statistics Row -->
-    <div class="pt-4 border-t flex flex-wrap items-center gap-6 sm:gap-10" style="border-color: var(--border-main);">
-      <div>
-        <div class="font-mono-code text-lg sm:text-xl font-extrabold" style="color: var(--sky);">{{ saved_count }}</div>
-        <div class="text-xs font-semibold" style="color: var(--text-muted);">{{ t.stat_saved }}</div>
-      </div>
+    <!-- Balanced Statistics Grid -->
+    {% if is_sso_verified %}
+      <div class="grid grid-cols-2 sm:grid-cols-4 rounded-xl border overflow-hidden"
+        style="background-color: var(--bg-elevated); border-color: var(--border-main);">
+        <div class="px-4 py-3.5 text-center border-b sm:border-b-0 border-r" style="border-color: var(--border-main);">
+          <div class="font-mono-code text-lg sm:text-xl font-extrabold" style="color: var(--sky);">{{ saved_count }}</div>
+          <div class="text-xs font-semibold mt-0.5" style="color: var(--text-muted);">{{ t.stat_saved }}</div>
+        </div>
 
-      {% if is_sso_verified %}
-        <div class="h-8 w-px" style="background-color: var(--border-main);"></div>
-        <div>
+        <div class="px-4 py-3.5 text-center border-b sm:border-b-0 sm:border-r" style="border-color: var(--border-main);">
           <div class="font-mono-code text-lg sm:text-xl font-extrabold">{{ upload_count }}</div>
-          <div class="text-xs font-semibold" style="color: var(--text-muted);">{{ t.stat_uploads }}</div>
+          <div class="text-xs font-semibold mt-0.5" style="color: var(--text-muted);">{{ t.stat_uploads }}</div>
         </div>
 
-        <div class="h-8 w-px" style="background-color: var(--border-main);"></div>
-        <div>
+        <div class="px-4 py-3.5 text-center border-r" style="border-color: var(--border-main);">
           <div class="font-mono-code text-lg sm:text-xl font-extrabold" style="color: var(--mint);">{{ total_downloads }}</div>
-          <div class="text-xs font-semibold" style="color: var(--text-muted);">{{ t.stat_downloads }}</div>
+          <div class="text-xs font-semibold mt-0.5" style="color: var(--text-muted);">{{ t.stat_downloads }}</div>
         </div>
 
-        <div class="h-8 w-px" style="background-color: var(--border-main);"></div>
-        <div>
-          <div class="font-mono-code text-lg sm:text-xl font-extrabold" style="color: #D97706;">
+        <div class="px-4 py-3.5 text-center">
+          <div class="font-mono-code text-lg sm:text-xl font-extrabold" style="color: var(--amber);">
             {% if overall_avg_rating %}&#9733; {{ overall_avg_rating }}{% else %}&mdash;{% endif %}
           </div>
-          <div class="text-xs font-semibold" style="color: var(--text-muted);">{{ t.stat_avg_rating }}</div>
+          <div class="text-xs font-semibold mt-0.5" style="color: var(--text-muted);">{{ t.stat_avg_rating }}</div>
         </div>
-      {% endif %}
-    </div>
+      </div>
+    {% else %}
+      <div class="grid grid-cols-2 rounded-xl border overflow-hidden"
+        style="background-color: var(--bg-elevated); border-color: var(--border-main);">
+        <div class="px-4 py-3.5 text-center border-r" style="border-color: var(--border-main);">
+          <div class="font-mono-code text-lg sm:text-xl font-extrabold" style="color: var(--sky);">{{ saved_count }}</div>
+          <div class="text-xs font-semibold mt-0.5" style="color: var(--text-muted);">{{ t.stat_saved }}</div>
+        </div>
+
+        <div class="px-4 py-3.5 text-center">
+          <div class="font-mono-code text-base sm:text-lg font-extrabold" style="color: var(--text-primary);">{{ t.badge_viewer }}</div>
+          <div class="text-xs font-semibold mt-0.5" style="color: var(--text-muted);">{{ t.stat_role }}</div>
+        </div>
+      </div>
+    {% endif %}
   </section>
 
   <!-- 2-Tab Navigation Bar -->

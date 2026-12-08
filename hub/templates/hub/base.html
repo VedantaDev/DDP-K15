@@ -50,13 +50,13 @@
         <a href="{% url 'index' %}"
           title="{{ t.nav_explore_title }}"
           class="px-3.5 py-1.5 rounded-full text-sm font-bold whitespace-nowrap transition-all duration-200 hover:-translate-y-0.5"
-          style="{% if request.resolver_match.url_name == 'index' or request.resolver_match.url_name == 'resource_detail' %}background: linear-gradient(135deg, var(--sky-soft), var(--teal-soft)); color: var(--sky);{% else %}color: var(--text-muted);{% endif %}">
+          style="{% if request.resolver_match.url_name == 'index' or request.resolver_match.url_name == 'resource_detail' %}background-color: var(--sky-soft); color: var(--sky);{% else %}color: var(--text-muted);{% endif %}">
           {{ t.nav_explore }}
         </a>
         <a href="{% url 'upload_resource' %}"
           title="{% if user.is_authenticated and not is_sso_verified %}{{ t.nav_upload_sso_hint }}{% else %}{{ t.nav_upload }}{% endif %}"
           class="px-3.5 py-1.5 rounded-full text-sm font-bold whitespace-nowrap transition-all duration-200 hover:-translate-y-0.5 inline-flex items-center gap-1.5"
-          style="{% if request.resolver_match.url_name == 'upload_resource' %}background: linear-gradient(135deg, var(--sky-soft), var(--purple-soft)); color: var(--purple);{% else %}color: var(--text-muted);{% endif %}">
+          style="{% if request.resolver_match.url_name == 'upload_resource' %}background-color: var(--sky-soft); color: var(--sky);{% else %}color: var(--text-muted);{% endif %}">
           {% if user.is_authenticated and not is_sso_verified %}
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           {% endif %}
@@ -196,7 +196,7 @@
       </a>
       <a href="{% url 'upload_resource' %}"
         class="flex-1 py-1.5 px-2 rounded-full text-center text-xs font-bold border inline-flex items-center justify-center gap-1 whitespace-nowrap"
-        style="border-color: var(--border-main); {% if request.resolver_match.url_name == 'upload_resource' %}background-color: var(--purple-soft); color: var(--purple);{% else %}color: var(--text-muted);{% endif %}">
+        style="border-color: var(--border-main); {% if request.resolver_match.url_name == 'upload_resource' %}background-color: var(--sky-soft); color: var(--sky);{% else %}color: var(--text-muted);{% endif %}">
         {% if user.is_authenticated and not is_sso_verified %}
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         {% endif %}

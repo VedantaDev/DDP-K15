@@ -1,12 +1,10 @@
 {% extends "hub/base.html" %}
 {% load socialaccount %}
-{% block title %}Kendala Login Google — TemanPacil{% endblock %}
+{% block title %}{{ t.oauth_error_title }}{% endblock %}
 
 {% block content %}
 <div class="min-h-[65vh] flex items-center justify-center py-4">
-  <div class="edu-card edu-card-interactive rounded-2xl p-8 sm:p-9 max-w-md w-full text-center space-y-5 anim-enter relative overflow-hidden" style="--stagger: 0;">
-    <div class="absolute top-0 left-0 right-0 h-1.5" style="background: linear-gradient(90deg, #FB7185 0%, #E11D48 100%);"></div>
-
+  <div class="edu-card rounded-2xl p-8 sm:p-9 max-w-md w-full text-center space-y-5 anim-enter" style="--stagger: 0;">
     <div class="w-36 mx-auto pt-1">
       {% include 'hub/_owl_mascot.html' with variant='login' owl_id='auth_error' %}
     </div>
@@ -15,21 +13,21 @@
       <div class="flex justify-center">
         <span class="status-badge status-late">
           <span class="status-dot"></span>
-          <span>Gagal Terhubung</span>
+          <span>{{ t.oauth_error_badge }}</span>
         </span>
       </div>
-      <h1 class="text-xl font-extrabold" style="color: var(--coral);">Autentikasi Google Belum Berhasil</h1>
+      <h1 class="text-xl font-extrabold" style="color: var(--coral);">{{ t.oauth_error_heading }}</h1>
       <p class="text-sm font-medium leading-relaxed" style="color: var(--text-muted);">
-        Terjadi kendala saat menghubungkan akun Google. Pastikan <span class="font-mono-code">GOOGLE_CLIENT_ID</span>, <span class="font-mono-code">GOOGLE_CLIENT_SECRET</span> di <span class="font-mono-code">.env</span>, dan Authorized Redirect URI sudah sesuai.
+        {{ t.oauth_error_desc }}
       </p>
     </div>
 
     <div class="flex flex-col gap-2.5">
       <a href="{% url 'login' %}" class="btn-tactile btn-sky btn-pill w-full py-2.5 px-5 text-sm">
-        Coba Lagi
+        {{ t.oauth_retry }}
       </a>
       <a href="{% url 'index' %}" class="btn-tactile btn-pill w-full py-2.5 px-5 text-xs">
-        &larr; Kembali jelajahi katalog
+        &larr; {{ t.back_to_catalog }}
       </a>
     </div>
   </div>

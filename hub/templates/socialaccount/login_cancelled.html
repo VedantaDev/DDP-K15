@@ -1,12 +1,10 @@
 {% extends "hub/base.html" %}
 {% load socialaccount %}
-{% block title %}Login Dibatalkan — TemanPacil{% endblock %}
+{% block title %}{{ t.oauth_cancelled_title }}{% endblock %}
 
 {% block content %}
 <div class="min-h-[65vh] flex items-center justify-center py-4">
-  <div class="edu-card edu-card-interactive rounded-2xl p-8 sm:p-9 max-w-md w-full text-center space-y-5 anim-enter relative overflow-hidden" style="--stagger: 0;">
-    <div class="absolute top-0 left-0 right-0 h-1.5" style="background: linear-gradient(90deg, #F59E0B 0%, #F97316 100%);"></div>
-
+  <div class="edu-card rounded-2xl p-8 sm:p-9 max-w-md w-full text-center space-y-5 anim-enter" style="--stagger: 0;">
     <div class="w-36 mx-auto pt-1">
       {% include 'hub/_owl_mascot.html' with variant='login' owl_id='cancelled' %}
     </div>
@@ -15,21 +13,21 @@
       <div class="flex justify-center">
         <span class="status-badge status-pending">
           <span class="status-dot"></span>
-          <span>Dibatalkan</span>
+          <span>{{ t.oauth_cancelled_badge }}</span>
         </span>
       </div>
-      <h1 class="text-xl font-extrabold">Proses Masuk Dibatalkan</h1>
+      <h1 class="text-xl font-extrabold">{{ t.oauth_cancelled_heading }}</h1>
       <p class="text-sm font-medium leading-relaxed" style="color: var(--text-muted);">
-        Kamu baru saja menutup proses login Google. Yuk masuk lagi kalau ingin membuka atau mengumpulkan materi di TemanPacil.
+        {{ t.oauth_cancelled_desc }}
       </p>
     </div>
 
     <div class="flex flex-col gap-2.5">
       <a href="{% url 'login' %}" class="btn-tactile btn-sky btn-pill w-full py-2.5 px-5 text-sm">
-        Coba Masuk Lagi
+        {{ t.oauth_try_again }}
       </a>
       <a href="{% url 'index' %}" class="btn-tactile btn-pill w-full py-2.5 px-5 text-xs">
-        &larr; Kembali jelajahi katalog
+        &larr; {{ t.back_to_catalog }}
       </a>
     </div>
   </div>

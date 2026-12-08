@@ -119,8 +119,9 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "leaderboard_cta": "Bagikan Materi",
         "wishlist_title": "Wishlist Materi",
         "wishlist_subtitle": "Topik yang sedang banyak dicari — bantu unggah jika kamu punya catatannya.",
-        "wishlist_cta": "Bantu Unggah",
+        "wishlist_cta": "Bantu Upload",
         "wishlist_count_suffix": "x dicari",
+        "wishlist_request_btn": "Request Materi",
         # Material Cards & Bookmarks
         "snippet_heading": "Cuplikan Isi PDF",
         "page_short": "Hal.",
@@ -231,6 +232,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "stat_uploads": "Unggahan",
         "stat_downloads": "Total Unduhan",
         "stat_avg_rating": "Rata-rata Rating",
+        "stat_role": "Status Akun",
         "tab_saved": "Daftar Belajar",
         "tab_my_uploads": "Kontribusi Saya",
         "saved_empty_title": "Daftar Belajar masih kosong",
@@ -255,6 +257,17 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "msg_sso_invalid_ticket": "Validasi tiket SSO UI gagal atau sudah kedaluwarsa. Silakan coba masuk kembali.",
         "msg_sso_non_fasilkom": "Akses penuh SSO dikhususkan untuk sivitas Fasilkom UI. Kamu tetap bisa masuk dengan Google sebagai Viewer untuk membaca materi.",
         "msg_sso_welcome": "Selamat datang, {name}! Akun SSO Fasilkom UI terverifikasi dengan akses penuh.",
+        # Socialaccount fallback pages
+        "oauth_cancelled_title": "Login Dibatalkan — TemanPacil",
+        "oauth_cancelled_badge": "Dibatalkan",
+        "oauth_cancelled_heading": "Proses Masuk Dibatalkan",
+        "oauth_cancelled_desc": "Kamu baru saja menutup proses login Google. Masuk lagi kapan saja untuk membaca materi di TemanPacil.",
+        "oauth_try_again": "Coba Masuk Lagi",
+        "oauth_error_title": "Kendala Login Google — TemanPacil",
+        "oauth_error_badge": "Gagal Terhubung",
+        "oauth_error_heading": "Autentikasi Google Belum Berhasil",
+        "oauth_error_desc": "Terjadi kendala saat menghubungkan akun Google. Pastikan kredensial OAuth dan Redirect URI di konfigurasi sudah sesuai.",
+        "oauth_retry": "Coba Lagi",
     },
     "en": {
         # Global & Navbar
@@ -338,8 +351,9 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "leaderboard_cta": "Share Notes",
         "wishlist_title": "Material Wishlist",
         "wishlist_subtitle": "Topics classmates are searching for — share your notes if you have them.",
-        "wishlist_cta": "Upload Notes",
+        "wishlist_cta": "Help Upload",
         "wishlist_count_suffix": "x requested",
+        "wishlist_request_btn": "Request Material",
         # Material Cards & Bookmarks
         "snippet_heading": "Matched PDF Excerpt",
         "page_short": "p.",
@@ -450,6 +464,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "stat_uploads": "Uploads",
         "stat_downloads": "Total Downloads",
         "stat_avg_rating": "Avg. Rating",
+        "stat_role": "Account Role",
         "tab_saved": "Study List",
         "tab_my_uploads": "My Uploads",
         "saved_empty_title": "Your Study List is empty",
@@ -474,6 +489,17 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "msg_sso_invalid_ticket": "SSO UI ticket validation failed or expired. Please try signing in again.",
         "msg_sso_non_fasilkom": "Full SSO access is reserved for Fasilkom UI members. You can still sign in with Google as a Viewer to read materials.",
         "msg_sso_welcome": "Welcome, {name}! Your Fasilkom UI SSO account is verified with full access.",
+        # Socialaccount fallback pages
+        "oauth_cancelled_title": "Sign In Cancelled — TemanPacil",
+        "oauth_cancelled_badge": "Cancelled",
+        "oauth_cancelled_heading": "Google Sign In Cancelled",
+        "oauth_cancelled_desc": "You closed the Google sign-in window. Sign in anytime to read study materials on TemanPacil.",
+        "oauth_try_again": "Try Signing In Again",
+        "oauth_error_title": "Google Sign In Issue — TemanPacil",
+        "oauth_error_badge": "Connection Failed",
+        "oauth_error_heading": "Google Authentication Failed",
+        "oauth_error_desc": "We could not complete Google sign-in. Please verify your OAuth credentials and Authorized Redirect URI.",
+        "oauth_retry": "Try Again",
     },
 }
 
