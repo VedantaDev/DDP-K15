@@ -5,7 +5,6 @@ Proyek Kelompok 15 — Dasar-Dasar Pemrograman 1, Semester Gasal 2026/2027, Faku
 
 - **Demo Live:** https://temanpacil.pythonanywhere.com
 - **Repositori:** https://github.com/VedantaDev/DDP-K15
-- **Video Demonstrasi:** [Tautan Video YouTube]
 
 ---
 
